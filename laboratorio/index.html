@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#161827">
+<meta name="description" content="Validação histórica reproduzível do IANAL: métricas, calibração, arquivo completo e fontes.">
+<title>IANAL · Laboratório científico</title>
+<link rel="stylesheet" href="lab.css">
+<script src="lab.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Saltar para o laboratório</a>
+<header><nav class="wrap top" aria-label="Navegação principal"><a class="brand" href="../">IANAL</a><a href="../">Demonstração</a><a aria-current="page" href="./">Laboratório</a></nav></header>
+<main id="main" class="wrap">
+<p class="kicker">FUTEBOL / LIGA PORTUGUESA</p>
+<h1>O que o modelo <em>acerta.</em><br> E o que falha.</h1>
+<p class="intro">Reconstituição de previsões em jogos já disputados. Não são previsões em direto nem foram publicadas antes dos jogos.</p>
+<p id="status" role="status">A carregar os resultados históricos…</p>
+<noscript><p>O painel interativo precisa de JavaScript. Podes abrir <a href="../data/lab-pt.json">os dados completos</a>.</p></noscript>
+<section class="panel" aria-labelledby="arena-title" hidden>
+<h2 id="arena-title">Comparação de modelos</h2>
+<p id="comparison"></p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Métricas por modelo">
+<table><thead><tr><th scope="col">Modelo</th><th scope="col">Log loss 1X2 ↓</th><th scope="col">Brier 1X2 ↓</th><th scope="col">Acerto 1X2 ↑</th><th scope="col">Brier +2,5 ↓</th><th scope="col">Brier ambas ↓</th></tr></thead><tbody id="metrics"></tbody></table>
+</div>
+<p class="muted">↓ Menor é melhor. ↑ Maior é melhor. O log loss penaliza probabilidades muito confiantes quando estão erradas. Brier mede o erro quadrático das probabilidades. — Modelo não calcula esse mercado.</p>
+</section>
+<section class="panel" aria-labelledby="cal-title" hidden>
+<h2 id="cal-title">Calibração observada</h2>
+<div class="controls"><label>Modelo <select id="cal-model"></select></label><label>Evento <select id="cal-market"></select></label></div>
+<p class="muted">A previsão média e a frequência real deveriam aproximar-se. Um grupo pequeno não é evidência forte.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Comparação de calibração">
+<table><thead><tr><th scope="col">Intervalo previsto</th><th scope="col">Jogos</th><th scope="col">Previsão média</th><th scope="col">Frequência real</th></tr></thead><tbody id="calibration"></tbody></table>
+</div>
+</section>
+<section class="panel" aria-labelledby="archive-title" hidden>
+<h2 id="archive-title">Arquivo de jogos</h2>
+<p class="muted">Escolhe um modelo para consultar as três probabilidades 1X2. «Falhas» mostra os jogos em que a classe mais provável não foi o resultado real.</p>
+<div class="controls">
+<label>Procurar equipa <input id="team-search" type="search" placeholder="Ex.: Sporting"></label>
+<label>Modelo <select id="archive-model"></select></label>
+<label>Resultado <select id="filter"><option value="all">Todos</option><option value="errors">Só falhas</option><option value="correct">Só acertos</option></select></label>
+</div>
+<p id="archive-count" role="status"></p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Resultados históricos por jogo">
+<table><thead><tr><th scope="col">Dia local</th><th scope="col">Jogo</th><th scope="col">Casa</th><th scope="col">Empate</th><th scope="col">Fora</th><th scope="col">Real</th><th scope="col">Avaliação</th></tr></thead><tbody id="archive"></tbody></table>
+</div>
+<button type="button" id="more" hidden>Mostrar mais jogos</button>
+</section>
+<section class="panel" aria-labelledby="sources-title" hidden>
+<h2 id="sources-title">Fontes e limites</h2>
+<p id="policy"></p>
+<ul id="sources"></ul>
+<p>O conjunto avaliado já tinha sido usado na experiência da versão anterior. Os números são exploratórios: não há teste final independente, calibração treinada, odds históricas autorizadas nem previsões ao vivo.</p>
+<p class="muted">A impressão digital encadeia as estimativas reconstituídas. Permite distinguir alterações ao arquivo quando comparada com uma versão de referência; não prova uma publicação pré-jogo nem cobre os resultados finais.</p>
+<details><summary>Impressão digital do arquivo</summary><code id="digest"></code></details>
+<p><a href="../data/lab-pt.json" download>Descarregar o arquivo JSON</a> · <a href="https://github.com/PulseBreakPT/IANAL/blob/main/docs/ianal-2.md">Metodologia e reprodução</a></p>
+</section>
+</main>
+<footer class="wrap">IANAL · LABORATÓRIO CIENTÍFICO · SEM APOSTAS</footer>
+</body>
+</html>
