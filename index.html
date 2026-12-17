@@ -8,8 +8,9 @@
   <title>IANAL · Análise de futebol</title>
   <link rel="icon" href="./assets/bola.svg" type="image/svg+xml">
   <link rel="preload" href="./assets/fonts/big-shoulders-display.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./assets/site.css?v=pt-2">
-  <script type="module" src="./assets/site.js?v=pt-2"></script>
+  <link rel="stylesheet" href="./assets/site.css?v=pt-3">
+  <link rel="stylesheet" href="./assets/football.css?v=pt-3">
+  <script type="module" src="./assets/site.js?v=pt-3"></script>
 </head>
 <body>
 <a class="skip" href="#main">Saltar para o conteúdo</a>
@@ -27,11 +28,18 @@
 </header>
 <main id="main" class="wrap" tabindex="-1">
   <section class="premiere home" aria-labelledby="headline">
-    <img class="poster" src="./assets/estadio.webp" width="1672" height="941" alt="" fetchpriority="high">
+    <a class="front-cover" href="./previsoes/" aria-label="Abrir a jornada 15 da Liga Portugal">
+      <img class="poster" src="./assets/estadio.webp" width="1672" height="941" alt="" fetchpriority="high">
+      <span class="cover-link">
+        <svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#trophy"/></svg>
+        <span>Liga Portugal <b>Jornada 15</b></span>
+        <svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#arrow"/></svg>
+      </span>
+    </a>
     <div class="copy">
       <p class="eyebrow">Futebol · Época 2026/27</p>
       <h1 id="headline"><em>A leitura</em> <strong>do jogo<span>.</span></strong></h1>
-      <p class="lead">Consulta as previsões de 299 jogos em cinco competições e vê como os modelos se saíram em jogos anteriores.</p>
+      <p class="lead">Explora 299 jogos de cinco ligas e compara as previsões antes do apito inicial.</p>
       <div class="cta">
         <a class="btn" href="./previsoes/299/">Ver previsões <svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#arrow"/></svg></a>
         <a class="btn outline" href="./laboratorio/"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#flask"/></svg> Laboratório</a>
@@ -40,17 +48,21 @@
   </section>
   <section class="highlights" id="jornada" aria-labelledby="matchdays">
     <div class="section-title">
-      <div><p class="eyebrow">Liga Portugal · Jornada 15</p><h2 id="matchdays">Jogos em destaque</h2></div>
+      <h2 id="matchdays">Jogos por liga</h2>
       <div class="rail-tools">
-        <a href="./previsoes/">Ver jornada <svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#arrow"/></svg></a>
+        <a id="all-matches" href="./previsoes/">Ver jornada <svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#arrow"/></svg></a>
         <button class="round" id="prev" type="button" aria-label="Jogos anteriores" aria-controls="games" disabled><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#prev"/></svg></button>
         <button class="round" id="next" type="button" aria-label="Jogos seguintes" aria-controls="games" disabled><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#next"/></svg></button>
       </div>
     </div>
+    <div id="competitions" class="competitions" role="group" aria-label="Escolher competição"></div>
     <div class="cards" id="games" tabindex="0" role="region" aria-label="Jogos da jornada, hora de Lisboa">
       <a href="./previsoes/">Consultar os nove jogos da jornada</a>
     </div>
-    <p class="muted note">Probabilidades 1X2 · Hora de Lisboa · Edição de 17 de dezembro de 2026</p>
+    <div class="rail-foot">
+      <p class="muted note" id="lineup-info" role="status"></p>
+      <span id="progress" aria-hidden="true"></span>
+    </div>
   </section>
   <section id="painel" aria-labelledby="demo-heading">
     <div class="section-title">
@@ -80,6 +92,6 @@
   <span>IANAL · Análise de futebol</span>
   <a href="https://github.com/PulseBreakPT/IANAL">Projeto no GitHub <svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#arrow"/></svg></a>
 </footer>
-<script type="module" src="assets/home.js?v=pt-2"></script>
+<script type="module" src="assets/home.js?v=pt-3"></script>
 </body>
 </html>

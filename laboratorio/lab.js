@@ -1,4 +1,5 @@
-import { labelRow } from "../assets/games.js";
+import {drawModels, drawBins} from "./graphs.js";
+import { labelRow } from "../assets/games.js?v=pt-3";
 const $ = id => document.getElementById(id);
 const names = {frequencia:"Frequência", elo_davidson:"Elo-Davidson",
   poisson_independente:"Poisson independente", dixon_coles:"Dixon–Coles"};
@@ -35,6 +36,7 @@ function render(data) {
     row($("metrics"), [names[id],fmt(m.log_loss),fmt(m.brier),pc(m.accuracy),
       fmt(m.over_2_5?.brier),fmt(m.btts?.brier)]);
   }
+  drawModels(data.metrics,names,pc,fmt);
   const stat = data.comparison;
   $("comparison").textContent = stat ? `A diferença de log loss entre Dixon–Coles e Poisson independente é de ${fmt(stat.delta)}. O intervalo bootstrap de 95% vai de ${stat.interval_95.map(fmt).join(" a ")} em ${stat.blocks} semanas. ` +
     (stat.interval_95[0] <= 0 && stat.interval_95[1] >= 0 ? "O intervalo inclui zero. A amostra não demonstra superioridade." : "O resultado é exploratório e não substitui uma validação independente.") : "Dados insuficientes para o intervalo bootstrap.";
@@ -50,7 +52,9 @@ function render(data) {
       if (current in model) $("cal-market").value = current;
     }
     $("calibration").replaceChildren();
-    for (const bin of model[$("cal-market").value]) {
+    const bins = model[$("cal-market").value];
+    drawBins(bins,pc);
+    for (const bin of bins) {
       row($("calibration"), [`${pc(bin.lo)} a ${pc(bin.hi)}`,bin.n,pc(bin.mean_forecast),pc(bin.observed_rate)]);
     }
   }
@@ -83,7 +87,7 @@ function render(data) {
   $("more").addEventListener("click",()=>{limit+=20;archive();if($("more").hidden)$("archive-count").focus();});
   $("archive-count").tabIndex = -1;
   archive();
-  $("policy").textContent = data.policy;
+  $("policy").textContent = data.version+" · "+data.policy;
   $("digest").textContent = data.root_digest;
   for (const source of data.provenance) {
     const li = document.createElement("li"), link = document.createElement("a");
@@ -94,7 +98,7 @@ function render(data) {
     li.append(link,` · ${source.license} · ${source.complete} jogos com resultado · ${source.excluded_without_score} sem resultado, excluídos`);
     $("sources").append(li);
   }
-  $("status").textContent = `${recent.length} jogos avaliados · ${data.version} · resultados retrospetivos`;
+  $("status").textContent = `${recent.length} jogos avaliados · Liga Portugal`;
   document.querySelectorAll("section[hidden]").forEach(s=>s.hidden=false);
   const target = document.getElementById(location.hash.slice(1));
   if (target?.classList.contains("panel")) target.scrollIntoView({behavior:"instant"});

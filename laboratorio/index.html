@@ -8,8 +8,9 @@
   <title>IANAL · Laboratório científico</title>
   <link rel="icon" href="../assets/bola.svg" type="image/svg+xml">
   <link rel="preload" href="../assets/fonts/big-shoulders-display.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../assets/site.css?v=pt-2">
-  <script type="module" src="../assets/site.js?v=pt-2"></script>
+  <link rel="stylesheet" href="../assets/site.css?v=pt-3">
+  <link rel="stylesheet" href="../assets/football.css?v=pt-3">
+  <script type="module" src="../assets/site.js?v=pt-3"></script>
 </head>
 <body>
 <a class="skip" href="#main">Saltar para o laboratório</a>
@@ -26,7 +27,7 @@
   </div>
 </header>
 <main id="main" class="wrap" tabindex="-1">
-  <section class="premiere" aria-labelledby="headline">
+  <section class="premiere inside" aria-labelledby="headline">
     <img class="poster" src="../assets/laboratorio.webp" width="1122" height="466" alt="" fetchpriority="high">
     <div class="copy">
       <nav class="crumbs" aria-label="Percurso"><a href="../">Início</a><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#next"/></svg>Laboratório</nav>
@@ -41,19 +42,39 @@
 <noscript><p>O painel interativo precisa de JavaScript. Podes abrir <a href="../data/lab-pt.json">os dados completos</a>.</p></noscript>
 <section id="modelos" class="panel metrics" aria-labelledby="arena-title" hidden>
 <h2 id="arena-title">Comparação de modelos</h2>
+<div class="switch metric-switch" role="group" aria-label="Métrica do gráfico">
+  <button type="button" aria-pressed="true" data-metric="accuracy">Acerto</button>
+  <button type="button" aria-pressed="false" data-metric="brier">Brier</button>
+  <button type="button" aria-pressed="false" data-metric="log_loss">Log loss</button>
+</div>
+<p class="muted" id="metric-guide"></p>
+<div id="model-plot" role="list" aria-label="Métrica por modelo" aria-live="polite"></div>
 <p id="comparison"></p>
+<details class="figures">
+<summary>Ver todas as métricas</summary>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Métricas por modelo">
 <table><thead><tr><th scope="col">Modelo</th><th scope="col">Log loss 1X2 ↓</th><th scope="col">Brier 1X2 ↓</th><th scope="col">Acerto 1X2 ↑</th><th scope="col">Brier +2,5 ↓</th><th scope="col">Brier ambas ↓</th></tr></thead><tbody id="metrics"></tbody></table>
 </div>
-<p class="muted">↓ Menor é melhor. ↑ Maior é melhor. O log loss penaliza probabilidades muito confiantes quando estão erradas. Brier mede o erro quadrático das probabilidades. — Modelo não calcula esse mercado.</p>
+<p class="muted">↓ Menor é melhor. ↑ Maior é melhor. O log loss penaliza probabilidades muito confiantes quando estão erradas. Brier mede o erro quadrático das probabilidades. Um traço indica que o modelo não calcula esse mercado.</p>
+</details>
 </section>
 <section id="calibracao" class="panel calibration" aria-labelledby="cal-title" hidden>
 <h2 id="cal-title">Calibração observada</h2>
 <div class="controls"><label>Modelo <select id="cal-model"></select></label><label>Evento <select id="cal-market"></select></label></div>
-<p class="muted">A previsão média e a frequência real deveriam aproximar-se. Um grupo pequeno não é evidência forte.</p>
+<p class="muted">Para cada intervalo, compara a previsão média com a frequência observada nos jogos. Os grupos pequenos dão uma estimativa menos precisa.</p>
+<div class="cal-key"><span>Previsão média</span><span>Frequência real</span></div>
+<div class="reliability" role="group" aria-label="Escolher intervalo de probabilidade">
+  <div class="scale" aria-hidden="true"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div>
+  <div id="bins"></div>
+</div>
+<p class="bin-axis-label">Intervalo da previsão (%)</p>
+<p id="bin-reading" role="status"></p>
+<details class="figures">
+<summary>Ver a tabela de calibração</summary>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Comparação de calibração">
 <table><thead><tr><th scope="col">Intervalo previsto</th><th scope="col">Jogos</th><th scope="col">Previsão média</th><th scope="col">Frequência real</th></tr></thead><tbody id="calibration"></tbody></table>
 </div>
+</details>
 </section>
 <section id="arquivo" class="panel archive" aria-labelledby="archive-title" hidden>
 <h2 id="archive-title">Arquivo de jogos</h2>
@@ -83,6 +104,6 @@
   <span>IANAL · Análise de futebol</span>
   <a href="https://github.com/PulseBreakPT/IANAL">Projeto no GitHub <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#arrow"/></svg></a>
 </footer>
-<script type="module" src="lab.js?v=pt-2"></script>
+<script type="module" src="lab.js?v=pt-3"></script>
 </body>
 </html>

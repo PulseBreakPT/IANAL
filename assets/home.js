@@ -1,69 +1,68 @@
 import "./demo.js";
-import {forecasts, gameURL, icon, pct, saveButton} from "./games.js";
+import {forecasts, leagues, icon, root} from "./games.js?v=pt-3";
+import {country, gameCard} from "./fixtures.js";
 
 const cards = document.getElementById("games");
 const next = document.getElementById("next");
 const prev = document.getElementById("prev");
-const day = new Intl.DateTimeFormat("pt-PT",{timeZone:"Europe/Lisbon",day:"numeric",month:"short"});
-const time = new Intl.DateTimeFormat("pt-PT",{timeZone:"Europe/Lisbon",hour:"2-digit",minute:"2-digit"});
-const teams = {
-  "FC Alverca":["Alverca","FCA","navy"], "Gil Vicente FC":["Gil Vicente","GV","red"],
-  "FC Arouca":["Arouca","FCA","gold"], "Casa Pia AC":["Casa Pia","CP","black"],
-  "CD Nacional":["Nacional","CDN","black"], "Moreirense FC":["Moreirense","MFC","green"],
-  "CF Estrela da Amadora":["Estrela da Amadora","CFE","red"], "CS Marítimo":["Marítimo","CSM","green"],
-  "CD Santa Clara":["Santa Clara","CDS","red"], "Vitória Guimarães":["Vitória SC","VSC","black"],
-  "Rio Ave FC":["Rio Ave","RA","green"], "Sport Lisboa e Benfica":["Benfica","SLB","red"],
-  "FC Famalicão":["Famalicão","FCF","navy"], "FC Porto":["FC Porto","FCP","blue"],
-  "Sporting Clube de Braga":["Braga","SCB","red"], "Académico de Viseu FC":["Académico de Viseu","AV","black"],
-  "Sporting Clube de Portugal":["Sporting CP","SCP","green"], "GD Estoril Praia":["Estoril","GDE","gold"]
-};
-function team(name) {
-  const [label,initials,color] = teams[name] || [name,name.slice(0,2),"green"];
-  const el = document.createElement("span");
-  el.className = "team";
-  el.innerHTML = `<span aria-hidden="true" class="shield ${color}"></span><strong></strong>`;
-  el.firstChild.textContent = initials;
-  el.lastChild.textContent = label;
-  return el;
-}
-function card(game) {
-  const el = document.createElement("article");
-  el.className = "game";
-  const when = new Date(game.kickoff_source_utc);
-  const title = game.teams.join(" × ");
-  const p = game["1x2_milli"];
-  el.innerHTML = `<div class="game-top">
-      <span>${icon("calendar")}${day.format(when)} · ${time.format(when)}</span>
-    </div>
-    <a class="game-link">
-      <div class="teams"><span class="versus">vs</span></div>
-      <div class="distribution">${["Casa","Empate","Fora"].map((label,i)=>
-        `<span>${label} <b>${pct.format(p[i]/1000)}</b></span>`).join("")}</div>
-      <div class="ratio" aria-hidden="true">${p.map(x=>`<i style="flex:${x}"></i>`).join("")}</div>
-    </a>`;
-  el.querySelector(".game-top").append(saveButton(game.id,title));
-  el.querySelector("a").href = gameURL(game);
-  el.querySelector(".teams").prepend(team(game.teams[0]));
-  el.querySelector(".teams").append(team(game.teams[1]));
-  return el;
-}
+const competitions = document.getElementById("competitions");
+const all = document.getElementById("all-matches");
+const progress = document.getElementById("progress");
+
 function updateButtons() {
   prev.disabled = cards.scrollLeft < 2;
-  next.disabled = cards.scrollLeft + cards.clientWidth >= cards.scrollWidth - 2;
+  const max = cards.scrollWidth - cards.clientWidth;
+  next.disabled = cards.scrollLeft >= max - 2;
+  progress.style.setProperty("--size",cards.clientWidth / cards.scrollWidth * 100 + "%");
+  progress.style.setProperty("--position",cards.scrollLeft / cards.scrollWidth * 100 + "%");
 }
 function slide(direction) {
+  if (cards.children.length<2) return;
   const step = cards.children[1].offsetLeft - cards.children[0].offsetLeft;
   cards.scrollBy({left:direction*step});
 }
+function changeLeague(league,group) {
+  for (const button of competitions.children) {
+    button.setAttribute("aria-pressed",String(button.dataset.league===league));
+  }
+  const portugal = league === "pt.1";
+  all.href = new URL(portugal ? "previsoes/" : "previsoes/299/?liga="+league+"#panel",root);
+  all.innerHTML = (portugal ? "Ver jornada" : "Ver liga") + icon("arrow");
+  const count = Math.min(9,group.length);
+  const items = group.slice(0,count).map(g=>gameCard(g,group));
+  cards.replaceChildren(...items);
+  cards.scrollTo({left:0,behavior:"instant"});
+  const text = portugal ? "Jornada 15 · Hora de Lisboa" : "Primeiros "+count+" jogos · Calendário provisório";
+  document.getElementById("lineup-info").textContent = text+" · Edição de 17/12/2026";
+  cards.setAttribute("aria-label",leagues[league]+" · "+text);
+  updateButtons();
+}
+
 forecasts().then(({games}) => {
-  const jornada = games.filter(g => g.league === "pt.1");
-  if (!jornada.length) return;
-  cards.replaceChildren(...jornada.map(card));
+  for (const [league,label] of Object.entries(leagues)) {
+    const group = games.filter(g=>g.league===league);
+    if (!group.length) continue;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.league = league;
+    button.setAttribute("aria-controls","games");
+    const number = document.createElement("small");
+    number.textContent = group.length;
+    button.append(country(league),label,number);
+    button.addEventListener("click",()=> {
+      if (button.getAttribute("aria-pressed")==="true") return;
+      changeLeague(league,group);
+      button.scrollIntoView({block:"nearest",inline:"nearest"});
+    });
+    competitions.append(button);
+    if (league==="pt.1") changeLeague(league,group);
+    else button.setAttribute("aria-pressed","false");
+  }
   next.addEventListener("click",()=>slide(1));
   prev.addEventListener("click",()=>slide(-1));
   cards.addEventListener("scroll",updateButtons,{passive:true});
   new ResizeObserver(updateButtons).observe(cards);
-  updateButtons();
 }).catch(() => {
   cards.replaceChildren(Object.assign(document.createElement("a"),{href:"./previsoes/",textContent:"Abrir a jornada em formato de tabela"}));
+  competitions.hidden = progress.hidden = true;
 });

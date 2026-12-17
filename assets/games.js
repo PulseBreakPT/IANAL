@@ -1,3 +1,5 @@
+import {teams} from "./clubs.js";
+
 export const root = new URL("../", import.meta.url);
 export const leagues = {
   "pt.1": "Liga Portugal", pl: "Premier League", bl1: "Bundesliga",
@@ -11,7 +13,10 @@ const localNames = {
 export function matchesTeam(game, query) {
   const full = game.teams.join(" ");
   const short = game.teams.map(t => localNames[t] || t).join(" ");
-  return clean(full).includes(query) || clean(short).includes(query);
+  return clean(full).includes(query) || clean(short).includes(query) || game.teams.some(name => {
+    const club = teams[name];
+    return club && (clean(club[0]).includes(query) || clean(club[1])===query);
+  });
 }
 export const date = new Intl.DateTimeFormat("pt-PT",{timeZone:"Europe/Lisbon",dateStyle:"short"});
 export const pct = new Intl.NumberFormat("pt-PT",{style:"percent",maximumFractionDigits:1});

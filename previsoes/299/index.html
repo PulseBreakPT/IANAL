@@ -8,8 +8,9 @@
   <title>IANAL · 299 projeções pré-jogo</title>
   <link rel="icon" href="../../assets/bola.svg" type="image/svg+xml">
   <link rel="preload" href="../../assets/fonts/big-shoulders-display.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../../assets/site.css?v=pt-2">
-  <script type="module" src="../../assets/site.js?v=pt-2"></script>
+  <link rel="stylesheet" href="../../assets/site.css?v=pt-3">
+  <link rel="stylesheet" href="../../assets/football.css?v=pt-3">
+  <script type="module" src="../../assets/site.js?v=pt-3"></script>
 </head>
 <body>
 <a class="skip" href="#main">Saltar para as projeções</a>
@@ -26,23 +27,25 @@
   </div>
 </header>
 <main id="main" class="wrap" tabindex="-1">
-  <section class="premiere" aria-labelledby="headline">
+  <section class="premiere inside" aria-labelledby="headline">
     <img class="poster" src="../../assets/ligas.webp" width="1122" height="395" alt="" fetchpriority="high">
     <div class="copy">
       <nav class="crumbs" aria-label="Percurso"><a href="../../">Início</a><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#next"/></svg>Projeções</nav>
       <h1 id="headline"><em>Cinco ligas</em> <strong>299 jogos<span>.</span></strong></h1>
-      <p class="lead">Filtra as probabilidades pré-jogo por equipa, competição ou decisão do modelo.</p>
+      <p class="lead">Escolhe uma data ou equipa e toca no jogo para abrir a análise.</p>
       <p id="status" role="status">A carregar a edição…</p>
     </div>
   </section>
 <noscript><p>O painel interativo precisa de JavaScript. <a href="../../data/previsoes-299.json">Abrir dados da edição</a>.</p></noscript>
 <section class="panel" hidden id="panel" aria-labelledby="estimates">
-<h2 id="estimates">Projeções por jogo</h2><p id="horizon"></p>
+<h2 id="estimates">Calendário de jogos</h2>
+<p id="horizon"></p>
 <div class="controls">
 <label>Procurar equipa <input type="search" id="search" placeholder="Bayern, Porto…"></label>
 <label>Competição <select id="league"><option value="">Todas as ligas</option><option value="pt.1">Liga Portugal</option><option value="pl">Premier League</option><option value="bl1">Bundesliga</option><option value="bl2">2. Bundesliga</option><option value="bl3">3. Liga</option></select></label>
-<label>Estado <select id="filter"><option value="">Todos os estados</option><option value="selected">Com indicação</option><option value="abstained">Abstenções</option></select></label>
+<label>Estado <select id="filter"><option value="">Todos</option><option value="selected">Com indicação</option><option value="abstained">Abstenções</option></select></label>
 <button type="button" class="reset" id="reset">Limpar filtros</button></div>
+<div id="dates"></div>
 <p role="status" tabindex="-1" id="count"></p>
 <div class="table-wrap forecast all-games" role="region" aria-label="Projeções pré-jogo" tabindex="0">
 <table><thead><tr><th scope="col">Data (Lisboa)</th><th scope="col">Jogo</th><th scope="col">Liga</th><th scope="col">Casa</th><th scope="col">Empate</th><th scope="col">Fora</th><th scope="col">+2,5 golos</th><th scope="col">Ambas marcam</th><th scope="col">Decisão</th></tr></thead><tbody id="results"></tbody></table>
@@ -57,6 +60,6 @@
   <span>IANAL · Análise de futebol</span>
   <a href="https://github.com/PulseBreakPT/IANAL">Projeto no GitHub <svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#arrow"/></svg></a>
 </footer>
-<script type="module" src="panel.js?v=pt-2"></script>
+<script type="module" src="panel.js?v=pt-3"></script>
 </body>
 </html>
