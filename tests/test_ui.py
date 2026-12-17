@@ -164,6 +164,12 @@ class InterfaceTests(unittest.TestCase):
                 self.assertEqual(self.js("return $('.position').textContent"), f"{i+1} / {count}")
                 self.assertEqual(self.js("return $('.following').disabled"),i+1==count)
                 self.assertEqual(self.js("return $('.previous').disabled"),i==0)
+                self.assertTrue(self.js("""
+                    const rows = [...document.querySelectorAll('.model-matrix tbody tr')];
+                    const cells = row => [...row.querySelectorAll('td')].map(td=>td.textContent);
+                    return rows.length===3 && cells(rows[0]).every((p,j)=>p===document.querySelectorAll('.reading .distribution b')[j].textContent)
+                      && rows.every(row=>cells(row).reduce((sum,p)=>sum+Math.round(10*parseFloat(p.replace(',','.'))),0)===1000);
+                """))
                 self.assertTrue(self.js(f"""
                     return $('.sheet-top .save').dataset.gameId===document.querySelectorAll('tr[data-id]:not([hidden])')[{i}].dataset.id
                 """))

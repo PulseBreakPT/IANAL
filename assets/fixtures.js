@@ -130,31 +130,45 @@ function portugal() {
   return comparisons;
 }
 
+// A mesma distribuição dos restos usada na edição para que cada linha some 100%.
+function normalized(values) {
+  const raw = outcomes.map(key=>values[key]*1000);
+  const parts = raw.map(Math.floor);
+  const remaining = 1000-parts.reduce((sum,n)=>sum+n,0);
+  const order = [0,1,2].sort((a,b)=>(raw[b]-parts[b])-(raw[a]-parts[a]));
+  for (const k of order.slice(0,remaining)) parts[k]++;
+  return parts;
+}
+
 async function modelBreakdown(container,game) {
   try {
     const pt = (await portugal()).get(game.id);
     if (!pt || pt.home !== game.teams[0] || pt.away !== game.teams[1]) throw Error();
+    const primary = normalized(pt.probabilities["1x2"]);
+    if (primary.some((v,i)=>v!==game["1x2_milli"][i])) throw Error();
     const matrix = element("table","model-matrix");
     matrix.innerHTML = "<caption>Probabilidades por modelo</caption><thead><tr><th scope='col'>Modelo</th><th scope='col'>Casa</th><th scope='col'>Empate</th><th scope='col'>Fora</th></tr></thead>";
     const rows = matrix.createTBody();
     for (const [name,values] of [
-      ["Poisson",pt.probabilities["1x2"]],
-      ["Elo-Davidson",pt.comparators_1x2.elo_davidson],
-      ["Dixon–Coles",pt.comparators_1x2.dixon_coles]
+      ["Poisson",primary],
+      ["Elo-Davidson",normalized(pt.comparators_1x2.elo_davidson)],
+      ["Dixon–Coles",normalized(pt.comparators_1x2.dixon_coles)]
     ]) {
       const row = rows.insertRow();
       const model = element("th","",name);
       model.scope = "row";
       row.append(model);
-      const max = Math.max(...outcomes.map(k=>values[k]));
-      for (const key of outcomes) {
+      const max = Math.max(...values);
+      for (const value of values) {
         const cell = row.insertCell();
-        cell.textContent = pct.format(values[key]);
-        if (values[key] === max) cell.className = "peak";
+        cell.textContent = milli(value);
+        if (value === max) cell.className = "peak";
       }
     }
+    const spread = new Intl.NumberFormat("pt-PT",{maximumFractionDigits:1}).format(pt.primary_outcome_spread*100);
+    const outcome = ["a vitória da equipa da casa","o empate","a vitória da equipa visitante"][primary.indexOf(Math.max(...primary))];
     container.replaceChildren(matrix,element("p","muted",
-      "O Poisson independente é a referência. Os outros dois modelos medem a divergência. As percentagens de cada modelo são arredondadas separadamente."));
+      "No modelo de referência, Poisson independente, o desfecho mais provável é "+outcome+". Para esse desfecho, a diferença entre a previsão mais alta e a mais baixa é de "+spread+" pontos percentuais."));
   } catch {
     container.replaceChildren(element("p","muted","A comparação entre modelos está indisponível nesta edição."));
   }
