@@ -22,3 +22,7 @@ A primeira versão inclui três modelos de referência e replay cronológico, se
 ## Laboratório científico 2.0
 
 A [demonstração pública](https://pulsebreakpt.github.io/IANAL/) continua fictícia. O [laboratório](https://pulsebreakpt.github.io/IANAL/laboratorio/) está separado e usa resultados históricos: compara quatro modelos, apresenta a calibração observada e permite procurar todos os jogos avaliados, incluindo falhas. Não são previsões em direto. Consulta o [protocolo e guia de reprodução](docs/ianal-2.md).
+
+## Previsões pré-jogo
+
+A [primeira edição](https://pulsebreakpt.github.io/IANAL/previsoes/) separa os jogos com indicação dos casos em que o modelo se abstém. Consulta o [protocolo](docs/prospetivo.md) e a [expansão conceptual até 300 capacidades](docs/capacidades-221-300.md).
