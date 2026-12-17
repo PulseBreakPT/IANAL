@@ -1,4 +1,4 @@
-"use strict";
+import { labelRow } from "../assets/games.js";
 const $ = id => document.getElementById(id);
 const names = {frequencia:"Frequência", elo_davidson:"Elo-Davidson",
   poisson_independente:"Poisson independente", dixon_coles:"Dixon–Coles"};
@@ -14,6 +14,14 @@ const normalise = text => text.normalize("NFD").replace(/[\u0300-\u036f]/g,"").t
 function row(parent, values) {
   const tr = parent.insertRow();
   for (const v of values) tr.insertCell().textContent = v;
+  labelRow(tr);
+  if (parent.id === "archive") {
+    const result = tr.cells[6];
+    const tag = document.createElement("strong");
+    tag.className = result.textContent.startsWith("Acerto") ? "tag positive" : "tag";
+    tag.textContent = result.textContent;
+    result.replaceChildren(tag);
+  }
 }
 function options(control, choices, labels) {
   control.replaceChildren(...choices.map(k => new Option(labels[k],k)));
@@ -28,8 +36,8 @@ function render(data) {
       fmt(m.over_2_5?.brier),fmt(m.btts?.brier)]);
   }
   const stat = data.comparison;
-  $("comparison").textContent = stat ? `Dixon–Coles vs. Poisson independente: diferença de log loss ${fmt(stat.delta)}; intervalo bootstrap de 95% [${stat.interval_95.map(fmt).join("; ")}], ${stat.blocks} semanas. ` +
-    (stat.interval_95[0] <= 0 && stat.interval_95[1] >= 0 ? "O intervalo inclui zero: esta amostra não demonstra superioridade." : "O resultado é exploratório e não substitui uma validação independente.") : "Dados insuficientes para o intervalo bootstrap.";
+  $("comparison").textContent = stat ? `A diferença de log loss entre Dixon–Coles e Poisson independente é de ${fmt(stat.delta)}. O intervalo bootstrap de 95% vai de ${stat.interval_95.map(fmt).join(" a ")} em ${stat.blocks} semanas. ` +
+    (stat.interval_95[0] <= 0 && stat.interval_95[1] >= 0 ? "O intervalo inclui zero. A amostra não demonstra superioridade." : "O resultado é exploratório e não substitui uma validação independente.") : "Dados insuficientes para o intervalo bootstrap.";
   for (const id of ["cal-model","archive-model"]) {
     options($(id),ids,names);
     $(id).value = "dixon_coles";
@@ -88,6 +96,8 @@ function render(data) {
   }
   $("status").textContent = `${recent.length} jogos avaliados · ${data.version} · resultados retrospetivos`;
   document.querySelectorAll("section[hidden]").forEach(s=>s.hidden=false);
+  const target = document.getElementById(location.hash.slice(1));
+  if (target?.classList.contains("panel")) target.scrollIntoView({behavior:"instant"});
 }
 fetch("../data/lab-pt.json").then(r=>{if(!r.ok)throw Error();return r.json();}).then(render)
   .catch(()=>$("status").textContent="Não foi possível carregar o arquivo histórico. Recarrega a página para tentar novamente.");

@@ -1,25 +1,62 @@
 <!doctype html>
-<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>IANAL · 299 projeções pré-jogo</title><link rel="stylesheet" href="../../laboratorio/lab.css"><script src="panel.js" defer></script></head>
-<body><a class="skip" href="#main">Saltar para as projeções</a>
-<header><nav class="wrap top" aria-label="Navegação principal"><a class="brand" href="../../">IANAL</a><a href="../">Liga Portugal</a><a href="../../laboratorio/">Laboratório</a></nav></header>
-<main id="main" class="wrap">
-<p class="kicker">EDIÇÃO PROSPETIVA · CINCO COMPETIÇÕES</p><h1>299 jogos, <em>antes do início.</em></h1>
-<p class="intro">Projeções calculadas a partir de resultados anteriores. O modelo pode estimar probabilidades e, ainda assim, abster-se de indicar um desfecho.</p><p id="status" role="status">A carregar a edição…</p>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fafbf7">
+  <meta name="description" content="Consulta as 299 projeções por equipa, competição e decisão do modelo.">
+  <title>IANAL · 299 projeções pré-jogo</title>
+  <link rel="icon" href="../../assets/bola.svg" type="image/svg+xml">
+  <link rel="preload" href="../../assets/fonts/big-shoulders-display.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script type="module" src="../../assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Saltar para as projeções</a>
+<header class="header">
+  <div class="masthead wrap">
+    <a class="brand" href="../../" aria-label="IANAL, início"><img src="../../assets/bola.svg" width="49" height="42" alt=""><b>IA<span>NAL</span></b></a>
+    <nav class="primary" aria-label="Navegação principal">
+      <a href="../../">Início</a>
+      <a href="../../previsoes/">Liga Portugal</a>
+      <a href="../../previsoes/299/" aria-current="page">Projeções</a>
+      <a href="../../laboratorio/">Laboratório</a>
+    </nav>
+    <div class="actions"></div>
+  </div>
+</header>
+<main id="main" class="wrap" tabindex="-1">
+  <section class="premiere" aria-labelledby="headline">
+    <img class="poster" src="../../assets/ligas.webp" width="1122" height="395" alt="" fetchpriority="high">
+    <div class="copy">
+      <nav class="crumbs" aria-label="Percurso"><a href="../../">Início</a><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#next"/></svg>Projeções</nav>
+      <h1 id="headline"><em>Cinco ligas</em> <strong>299 jogos<span>.</span></strong></h1>
+      <p class="lead">Filtra as probabilidades pré-jogo por equipa, competição ou decisão do modelo.</p>
+      <p id="status" role="status">A carregar a edição…</p>
+    </div>
+  </section>
 <noscript><p>O painel interativo precisa de JavaScript. <a href="../../data/previsoes-299.json">Abrir dados da edição</a>.</p></noscript>
 <section class="panel" hidden id="panel" aria-labelledby="estimates">
 <h2 id="estimates">Projeções por jogo</h2><p id="horizon"></p>
 <div class="controls">
-<label>Procurar equipa <input type="search" id="search" placeholder="Ex.: Bayern"></label>
-<label>Competição <select id="league"><option value="">Todas</option><option value="pt.1">Liga Portugal</option><option value="pl">Premier League</option><option value="bl1">Bundesliga</option><option value="bl2">2. Bundesliga</option><option value="bl3">3. Liga</option></select></label>
-<label>Estado <select id="filter"><option value="">Todos</option><option value="selected">Com indicação</option><option value="abstained">Abstenções</option></select></label>
-</div>
+<label>Procurar equipa <input type="search" id="search" placeholder="Bayern, Porto…"></label>
+<label>Competição <select id="league"><option value="">Todas as ligas</option><option value="pt.1">Liga Portugal</option><option value="pl">Premier League</option><option value="bl1">Bundesliga</option><option value="bl2">2. Bundesliga</option><option value="bl3">3. Liga</option></select></label>
+<label>Estado <select id="filter"><option value="">Todos os estados</option><option value="selected">Com indicação</option><option value="abstained">Abstenções</option></select></label>
+<button type="button" class="reset" id="reset">Limpar filtros</button></div>
 <p role="status" tabindex="-1" id="count"></p>
-<div class="table-wrap" role="region" aria-label="Projeções pré-jogo" tabindex="0">
+<div class="table-wrap forecast all-games" role="region" aria-label="Projeções pré-jogo" tabindex="0">
 <table><thead><tr><th scope="col">Data (Lisboa)</th><th scope="col">Jogo</th><th scope="col">Liga</th><th scope="col">Casa</th><th scope="col">Empate</th><th scope="col">Fora</th><th scope="col">+2,5 golos</th><th scope="col">Ambas marcam</th><th scope="col">Decisão</th></tr></thead><tbody id="results"></tbody></table>
-</div><button type="button" id="more" hidden>Mostrar mais jogos</button></section>
-<section class="panel" aria-labelledby="source"><h2 id="source">Fontes e limites</h2>
-<p>Horários e datas no registo são os do fornecedor no momento da recolha e podem mudar. A tabela mostra apenas a data, sem tratar horários futuros como definitivos. A partir de 21 dias, a distribuição é um cenário provisório: não há indicação de desfecho. A cobertura não é taxa de acerto. Sem onzes, lesões, xG ou odds.</p>
-<p>Dados de Inglaterra e Alemanha: <a href="https://www.openligadb.de/en/license">OpenLigaDB (ODbL 1.0)</a>. Os campos de identificação e calendário provenientes da OpenLigaDB são disponibilizados sob ODbL 1.0; o ficheiro inclui as fontes de origem. Portugal: <a href="../">protocolo e fontes da jornada 15</a>. A edição é um registo fixo, não uma atualização em direto.</p>
+</div><button type="button" class="btn" id="more" hidden>Mostrar mais jogos</button></section>
+<section class="panel prose" id="fontes" aria-labelledby="source">
+  <h2 id="source">Fontes e limites</h2>
+  <p>Esta edição regista as datas disponíveis no momento da recolha. O calendário pode mudar. Para horizontes superiores a 21 dias, as projeções são provisórias e o modelo abstém-se de indicar um desfecho. A cobertura mede a proporção de jogos com indicação. Não mede o acerto.</p>
+  <p>O modelo utiliza resultados anteriores e exclui onzes, lesões, xG e odds. Os dados de identificação e calendário de Inglaterra e da Alemanha provêm da <a href="https://www.openligadb.de/en/license">OpenLigaDB (ODbL 1.0)</a> e são disponibilizados sob ODbL 1.0. O ficheiro inclui as fontes. Para Portugal, consulta o <a href="../#fontes">protocolo e fontes da jornada 15</a>.</p>
 <p><a href="../../data/previsoes-299.json" download>Descarregar as 299 projeções em JSON</a> · <a href="https://github.com/PulseBreakPT/IANAL/blob/main/docs/prospetivo.md">Metodologia</a></p></section>
-</main><footer class="wrap">IANAL · PROJEÇÕES EXPERIMENTAIS</footer></body></html>
+</main>
+<footer class="wrap footer">
+  <span>IANAL · Análise de futebol</span>
+  <a href="https://github.com/PulseBreakPT/IANAL">Projeto no GitHub <svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#arrow"/></svg></a>
+</footer>
+<script type="module" src="panel.js"></script>
+</body>
+</html>
