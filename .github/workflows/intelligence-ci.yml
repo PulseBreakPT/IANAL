@@ -1,10 +1,10 @@
 name: IANAL intelligence tests
 on:
   pull_request:
-    paths: ['intelligence/**', 'tests/**', 'data/lab-pt.json', 'laboratorio/**', 'index.html', '.github/workflows/intelligence-ci.yml']
+    paths: ['intelligence/**', 'tests/**', 'data/**', 'laboratorio/**', 'previsoes/**', 'index.html', '.github/workflows/intelligence-ci.yml']
   push:
     branches: [main]
-    paths: ['intelligence/**', 'tests/**', 'data/lab-pt.json', 'laboratorio/**', 'index.html', '.github/workflows/intelligence-ci.yml']
+    paths: ['intelligence/**', 'tests/**', 'data/**', 'laboratorio/**', 'previsoes/**', 'index.html', '.github/workflows/intelligence-ci.yml']
   workflow_dispatch:
 permissions:
   contents: read
