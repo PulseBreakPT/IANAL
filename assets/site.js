@@ -1,4 +1,4 @@
-import {root, leagues, clean, date, icon, forecasts, gameURL, saved, saveButton} from "./games.js";
+import {root, leagues, clean, matchesTeam, date, icon, forecasts, gameURL, saved, saveButton} from "./games.js";
 
 const links = [...document.querySelectorAll(".primary a")];
 const pages = [
@@ -64,7 +64,7 @@ function draw() {
   const showingSaved = view === "saved";
   const list = showingSaved ? [] : [...pages,...extra].filter(page => clean(page.title+" "+page.info).includes(q));
   const results = (games || []).filter(g => showingSaved ? saved.has(g.id) :
-    q && clean(g.teams.join(" ")+" "+leagues[g.league]).includes(q));
+    q && (matchesTeam(g,q) || clean(leagues[g.league]).includes(q)));
   const content = document.createDocumentFragment();
   for (const page of list) content.append(item(page));
   for (const g of results) {

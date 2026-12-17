@@ -1,4 +1,4 @@
-import {leagues, clean, date, pct, forecasts, labelRow, saveButton} from "../../assets/games.js";
+import {leagues, clean, matchesTeam, date, pct, forecasts, labelRow, saveButton} from "../../assets/games.js";
 
 const $ = id => document.getElementById(id);
 const outcomes = {casa:"Casa",empate:"Empate",fora:"Fora"};
@@ -13,7 +13,7 @@ function show(d) {
   function rows() {
     const q = clean($("search").value), league = $("league").value, filter = $("filter").value;
     const matches = d.games.filter(g => (!league || g.league === league) &&
-      (!filter || (filter === "selected") === Boolean(g.selection)) && clean(g.teams.join(" ")).includes(q));
+      (!filter || (filter === "selected") === Boolean(g.selection)) && matchesTeam(g,q));
     $("results").replaceChildren();
     for (const g of matches.slice(0,limit)) {
       const tr = $("results").insertRow();

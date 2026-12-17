@@ -4,6 +4,15 @@ export const leagues = {
   bl2: "2. Bundesliga", bl3: "3. Liga"
 };
 export const clean = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+const localNames = {
+  "Vitória Guimarães": "Vitória SC", "Sport Lisboa e Benfica": "SL Benfica",
+  "Sporting Clube de Braga": "SC Braga", "Sporting Clube de Portugal": "Sporting CP"
+};
+export function matchesTeam(game, query) {
+  const full = game.teams.join(" ");
+  const short = game.teams.map(t => localNames[t] || t).join(" ");
+  return clean(full).includes(query) || clean(short).includes(query);
+}
 export const date = new Intl.DateTimeFormat("pt-PT",{timeZone:"Europe/Lisbon",dateStyle:"short"});
 export const pct = new Intl.NumberFormat("pt-PT",{style:"percent",maximumFractionDigits:1});
 export const icon = id => `<svg class="icon" aria-hidden="true"><use href="${root}assets/icons.svg#${id}"/></svg>`;

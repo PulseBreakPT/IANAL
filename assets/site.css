@@ -212,6 +212,7 @@ h1 strong span { color:var(--red) }
 .shield.black { --club:#212c2a }
 .shield.blue { --club:#155a9d }
 .distribution { border-top:1px solid var(--line); padding-top:.95rem; gap:.25rem; font-size:.79rem; color:var(--muted) }
+.distribution span { white-space:nowrap }
 .distribution b { color:var(--ink); font-size:.92rem; display:inline-block; font-weight:650 }
 .ratio { height:6px; border-radius:9px; overflow:hidden; gap:3px; margin-top:-.6rem }
 .ratio i { height:100%; background:var(--green) }
@@ -445,6 +446,11 @@ dialog::backdrop { -webkit-backdrop-filter:blur(19px); backdrop-filter:blur(19px
   .hit strong { font-size:1rem }
   .hit small { font-size:.8rem }
 }
+@media (min-width:1100px) and (max-width:1320px), (max-width:429px) {
+  .distribution b { display:block }
+  .distribution span:nth-child(2) { text-align:center }
+  .distribution span:last-child { text-align:right }
+}
 @media (max-width:374px) {
   :root { --gutter:.9rem }
   .cta .btn { padding-inline:.66rem; gap:.35rem }
@@ -454,9 +460,7 @@ dialog::backdrop { -webkit-backdrop-filter:blur(19px); backdrop-filter:blur(19px
   .cards { grid-auto-columns:98% }
   .game { padding-inline:.9rem }
   .distribution { font-size:.72rem }
-  .distribution b { display:block; font-size:.9rem }
-  .distribution span:nth-child(2) { text-align:center }
-  .distribution span:last-child { text-align:right }
+  .distribution b { font-size:.9rem }
   .mobile :is(a,button) { font-size:.61rem }
 }
 @media (max-width:940px) and (max-height:540px) and (min-width:640px) {
@@ -491,10 +495,10 @@ dialog::backdrop { -webkit-backdrop-filter:blur(19px); backdrop-filter:blur(19px
 .stacked table tbody tr td:first-child { grid-column:1/-1; font-weight:650; color:var(--green) }
 :is(.forecast.stacked,.archive .stacked) table tbody tr td:first-child { font-size:.82rem; padding-right:2.6rem }
 :is(.forecast.stacked,.archive .stacked) table tbody tr td:nth-child(2) {
-    grid-column:1/-1; position:relative; font-size:1.05rem; padding:0 2.1rem .75rem 0;
+    grid-column:1/-1; position:relative; font-size:1.05rem; padding:0 2.85rem .75rem 0;
     border-bottom:1px solid var(--line); color:var(--forest); font-weight:650;
   }
-.forecast.stacked td .save { left:auto; right:-.45rem; top:-1.55rem; transform:none }
+.forecast.stacked td .save { left:auto; right:0; top:-1.4rem; transform:none }
 :is(.forecast.stacked,.archive .stacked) td:nth-child(-n+2)::before,.all-games.stacked td:nth-child(3)::before,
 :is(.metrics,.calibration) .stacked td:first-child::before { display:none }
 .all-games.stacked table tbody tr td:nth-child(3) { grid-column:1/-1; grid-row:1; font-size:.8rem; color:var(--muted) }
