@@ -77,7 +77,7 @@ class InterfaceTests(unittest.TestCase):
         for page, selector in [("", ".game-link"), ("laboratorio/", "#archive tr"), ("previsoes/", ".jornada .save"),
                                ("previsoes/299/", "#results .save")]:
             self.navigate(page, f"$('{selector}')")
-            for width in (320, 360, 390, 430, 768, 941, 1024, 1100, 1366, 1440, 1920):
+            for width in (320, 360, 390, 430, 768, 941, 1024, 1100, 1348, 1366, 1440, 1920):
                 with self.subTest(page=page, width=width):
                     self.size(width)
                     self.wait(f"innerWidth==={width}")
@@ -94,6 +94,14 @@ class InterfaceTests(unittest.TestCase):
                         const title=$('h1 strong');
                         return title.offsetHeight < 1.3*parseFloat(getComputedStyle(title).lineHeight);
                     """), "Título dividido")
+                    self.assertTrue(self.js("""
+                        return [...document.querySelectorAll('.table-wrap:not(.stacked) td')].every(cell=>{
+                            if (!cell.textContent.trim().endsWith('%')) return true;
+                            const range=document.createRange();
+                            range.selectNodeContents(cell);
+                            return range.getBoundingClientRect().height <= parseFloat(getComputedStyle(cell).lineHeight)*1.3;
+                        });
+                    """), "Percentagem dividida")
                     if page and width <= 430:
                         self.assertTrue(self.js("return [...document.querySelectorAll('tbody tr')].every(e=>getComputedStyle(e).display==='grid')"))
 
@@ -114,6 +122,7 @@ class InterfaceTests(unittest.TestCase):
     def test_navigation(self):
         self.size(1366)
         self.navigate("", "$('.game-link')")
+        self.assertTrue(self.js("return [...document.querySelectorAll('.rail a')].every(a=>a.getAttribute('aria-label')===a.textContent)"))
         self.js("$('#next').click()")
         self.wait("$('#games').scrollLeft>20")
         self.js("$('.actions [data-view=menu]').click()")

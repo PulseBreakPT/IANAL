@@ -10,7 +10,7 @@ const pages = [
   symbol,title,info,href:links[i].href,current:links[i].hasAttribute("aria-current")
 }));
 const navLink = ({symbol,title,href,current}) =>
-  `<a href="${href}" ${current ? 'aria-current="page"' : ''}>${icon(symbol)}<span>${title}</span></a>`;
+  `<a href="${href}" aria-label="${title}" ${current ? 'aria-current="page"' : ''}>${icon(symbol)}<span>${title}</span></a>`;
 const action = (view, symbol, label, title) =>
   `<button class="round" type="button" data-view="${view}" aria-haspopup="dialog" aria-label="${title}"
     ${view === "saved" ? 'data-count="'+(saved.size || '')+'"' : ''}>${icon(symbol)}<span>${label}</span></button>`;
