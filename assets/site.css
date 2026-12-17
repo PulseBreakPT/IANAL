@@ -286,7 +286,14 @@ select {
 table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums }
 th,td { text-align:left; padding:1rem clamp(.45rem,.77vw,1.15rem); line-height:1.45 }
 th { background:#edf5ee; font-weight:600; font-size:.82rem; color:var(--forest) }
-td { font-size:clamp(.85rem,.95vw,1.05rem); overflow-wrap:anywhere }
+td { font-size:clamp(.85rem,.95vw,1.05rem); overflow-wrap:break-word }
+.forecast:not(.stacked) td:nth-last-child(n+2):nth-last-child(-n+6),
+:is(.metrics,.calibration) .table-wrap:not(.stacked) td:not(:first-child),
+.archive .table-wrap:not(.stacked) td:nth-child(n+3):not(:last-child) {
+  white-space:nowrap; font-variant-numeric:tabular-nums;
+}
+.all-games:not(.stacked) td:nth-child(3) { min-width:7.6rem }
+.forecast:not(.stacked) td:last-child { min-width:10rem }
 tbody tr + tr { border-top:1px solid var(--line) }
 tr > :first-child { padding-left:1.15rem }
 tr > :last-child { padding-right:1.15rem }
