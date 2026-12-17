@@ -1,0 +1,23 @@
+name: IANAL intelligence tests
+on:
+  pull_request:
+    paths: ['intelligence/**', 'tests/**', '.github/workflows/intelligence-ci.yml']
+  push:
+    branches: [main]
+    paths: ['intelligence/**', 'tests/**', '.github/workflows/intelligence-ci.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ianal-tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  offline-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -v
