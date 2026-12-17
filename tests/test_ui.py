@@ -77,14 +77,16 @@ class InterfaceTests(unittest.TestCase):
         for page, selector in [("", ".game-link"), ("laboratorio/", "#archive tr"), ("previsoes/", ".jornada .save"),
                                ("previsoes/299/", "#results .save")]:
             self.navigate(page, f"$('{selector}')")
-            for width in (320, 360, 390, 430, 768, 941, 1024, 1100, 1348, 1366, 1440, 1920):
+            if page == "laboratorio/":
+                self.js("document.querySelectorAll('details.figures').forEach(e=>e.open=true)")
+            for width in (320, 360, 390, 430, 700, 768, 940, 941, 1024, 1100, 1348, 1366, 1440, 1920):
                 with self.subTest(page=page, width=width):
                     self.size(width)
                     self.wait(f"innerWidth==={width}")
                     self.request("/execute/async", {"script":
                         "const done=arguments[0]; requestAnimationFrame(()=>requestAnimationFrame(()=>done(true)));", "args":[]})
                     self.assertEqual(self.js("""
-                        return [...document.querySelectorAll('html,body,h1,h2,.team,.distribution,.panel,.table-wrap,.section-title,.masthead,.btn,.mobile button,td')]
+                        return [...document.querySelectorAll('html,body,h1,h2,.team,.distribution,.panel,.table-wrap,.section-title,.masthead,.btn,.mobile button,td,.metric-line,.controls,.date-picker,.game-action,#bins button,.metric-switch')]
                           .filter(e=>e.clientWidth && e.scrollWidth-e.clientWidth>2)
                           .map(e=>[e.className||e.tagName,e.scrollWidth-e.clientWidth,e.textContent.slice(0,40)]).slice(0,4)
                     """), [])
@@ -114,6 +116,10 @@ class InterfaceTests(unittest.TestCase):
         self.js("$('.game .save').click(); $('.mobile [data-view=saved]').click()")
         self.wait("$('#hits .save[aria-pressed=true]')")
         self.js("$('#close').click(); $('.game-link').click()")
+        self.wait("$('.match-sheet[open] .model-matrix tbody tr')")
+        self.assertEqual(self.js("return document.querySelectorAll('.model-matrix tbody tr').length"),3)
+        self.assertTrue(self.js("return $('.match-sheet .save').getAttribute('aria-pressed')==='true'"))
+        self.js("$('.sheet-bottom .text-link').click()")
         self.wait("$('#results .save[aria-pressed=true]')")
         self.assertEqual(self.js("return $('#results').rows.length"), 1)
         self.js("$('#results .save').click(); $('#reset').click()")
@@ -133,6 +139,89 @@ class InterfaceTests(unittest.TestCase):
         self.js("$('.mobile [data-view=search]').click(); $('.lookup input').value='SL Benfica'; $('.lookup input').dispatchEvent(new Event('input'))")
         self.wait("$('#hits a[href*=\"jogo=\"]')")
         self.assertEqual(self.js("return $('#hits').scrollWidth-$('#hits').clientWidth"),0)
+        self.js("$('#hits .hit a').click()")
+        self.wait("$('#directory').open && $('.match-sheet[open] .model-matrix')")
+        self.assertIn("Benfica",self.js("return $('#match-title').textContent"))
+        self.js("$('.dismiss').click()")
+        self.wait("!$('.match-sheet') && $('#directory').open && document.activeElement===$('#hits .hit a')")
+
+    def test_calendar_and_sheets(self):
+        self.size(320)
+        self.navigate("previsoes/", "$('.jornada .open-match') && $('#dates .days button')")
+        self.assertEqual(self.js("return $('.days').childElementCount"),4)
+        for day, count in [(19,2),(20,3),(21,2),(22,2)]:
+            self.js(f"""$('[data-day="2026-12-{day}"]').click()""")
+            self.assertEqual(self.js("return document.querySelectorAll('tr[data-id]:not([hidden])').length"),count)
+            self.assertTrue(self.js(f"""
+                return [...document.querySelectorAll('tr[data-id]')].every(row=>
+                  row.cells[0].textContent.startsWith('{day}/')===(row.getBoundingClientRect().height>0))
+            """))
+            self.js("$('tr[data-id]:not([hidden]) .open-match').click()")
+            for i in range(count):
+                if i:
+                    self.js("$('.following').click()")
+                self.wait("$('.match-sheet[open] .model-matrix tbody tr')")
+                self.assertEqual(self.js("return $('.position').textContent"), f"{i+1} / {count}")
+                self.assertEqual(self.js("return $('.following').disabled"),i+1==count)
+                self.assertEqual(self.js("return $('.previous').disabled"),i==0)
+                self.assertTrue(self.js(f"""
+                    return $('.sheet-top .save').dataset.gameId===document.querySelectorAll('tr[data-id]:not([hidden])')[{i}].dataset.id
+                """))
+                self.assertEqual(self.js("""
+                    return [...document.querySelectorAll('.match-sheet,.sheet-top,.sheet-body,.sheet-content,.goal-grid,.lineup,.model-matrix,.sheet-bottom,.reading-title,.model-matrix td,.model-matrix th,.lineup .team')]
+                        .filter(e=>e.scrollWidth-e.clientWidth>2)
+                        .map(e=>[e.className||e.tagName,e.scrollWidth-e.clientWidth,e.textContent.slice(0,40)])
+                """),[])
+            self.js("$('.dismiss').click()")
+            self.wait("!$('.match-sheet') && document.activeElement===$('tr[data-id]:not([hidden]) .open-match')")
+        self.js("$('.any-day').click()")
+        self.assertEqual(self.js("return document.querySelectorAll('tr[data-id]:not([hidden])').length"),9)
+
+    def test_leagues_and_combined_filters(self):
+        self.size(390)
+        self.navigate("", "$('.game-link')")
+        self.assertEqual(self.js("return $('#competitions').childElementCount"),5)
+        for league, total in [("bl1",72),("bl2",54),("bl3",64),("pl",100)]:
+            self.js(f"""$('[data-league="{league}"]').click(); $('.game-link').click()""")
+            self.assertEqual(self.js("return $('#games').childElementCount"),9)
+            self.assertEqual(self.js("return $('.position').textContent"),f"1 / {total}")
+            self.assertFalse(self.js("return !!$('.model-comparison,.shield.neutral')"))
+            self.js("$('.following').click()")
+            self.assertEqual(self.js("return $('.position').textContent"),f"2 / {total}")
+            self.js("$('.dismiss').click()")
+            self.wait("!$('.match-sheet')")
+        self.js("$('#all-matches').click()")
+        self.wait("$('#league')?.value==='pl' && $('#results tr')")
+        self.assertEqual(self.js("return $('#results').rows.length"),25)
+        self.assertIn("100 jogos",self.js("return $('#count').textContent"))
+        self.js("$('.days button').click()")
+        self.assertEqual(self.js("return new Set([...$('#results').rows].map(r=>r.cells[0].textContent)).size"),1)
+        self.js("$('#search').value='zzzzz'; $('#search').dispatchEvent(new Event('input'))")
+        self.assertTrue(self.js("return $('#dates').hidden && $('#results').rows.length===0 && $('#more').hidden"))
+        self.js("$('#reset').click(); $('#search').value='SLB'; $('#search').dispatchEvent(new Event('input'))")
+        self.assertEqual(self.js("return $('#results').rows.length"),1)
+        self.assertIn("Benfica",self.js("return $('#results').textContent"))
+
+    def test_laboratory_charts(self):
+        self.size(360)
+        self.navigate("laboratorio/", "$('#model-plot .metric-line') && $('#bins button')")
+        for metric, column in [("accuracy",3),("brier",2),("log_loss",1)]:
+            self.js(f"""$('[data-metric="{metric}"]').click()""")
+            values = self.js("return [...document.querySelectorAll('.metric-line b')].map(b=>b.textContent)")
+            self.assertEqual(len(values),4)
+            self.assertEqual(values,self.js(f"return [...$('#metrics').rows].map(row=>row.cells[{column}].textContent)"))
+        self.js("$('#cal-model').value='frequencia'; $('#cal-model').dispatchEvent(new Event('change'))")
+        self.assertEqual(self.js("return $('#bins').childElementCount"),5)
+        for i in range(5):
+            self.js(f"$('#bins').children[{i}].click()")
+            row = self.js(f"return [...$('#calibration').rows[{i}].cells].map(c=>c.textContent)")
+            info = self.js("return $('#bin-reading').textContent")
+            self.assertIn(row[0],info)
+            if int(row[1]):
+                self.assertIn(row[2],info)
+                self.assertIn(row[3],info)
+            else:
+                self.assertIn("Sem jogos",info)
 
     def test_search_and_filters(self):
         self.size(1440)

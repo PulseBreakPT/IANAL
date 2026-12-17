@@ -1,4 +1,5 @@
-import {root, leagues, clean, matchesTeam, date, icon, forecasts, gameURL, saved, saveButton} from "./games.js";
+import {linkGame} from "./fixtures.js";
+import {root, leagues, clean, matchesTeam, date, icon, forecasts, gameURL, saved, saveButton} from "./games.js?v=pt-3";
 
 const links = [...document.querySelectorAll(".primary a")];
 const pages = [
@@ -47,7 +48,7 @@ const extra = [
   {title:"Arquivo",info:"Pesquisar resultados históricos",symbol:"calendar",href:pages[3].href+"#arquivo"}
 ];
 let view, origin, games, loadError;
-function item({title,info,symbol,href},game) {
+function item({title,info,symbol,href},game,group) {
   const line = document.createElement("div");
   line.className = "hit";
   const link = document.createElement("a");
@@ -56,7 +57,10 @@ function item({title,info,symbol,href},game) {
   link.querySelector("strong").textContent = title;
   link.querySelector("small").textContent = info;
   line.append(link);
-  if (game) line.append(saveButton(game.id,title));
+  if (game) {
+    linkGame(link,game,group);
+    line.append(saveButton(game.id,title));
+  }
   return line;
 }
 function draw() {
@@ -69,7 +73,7 @@ function draw() {
   for (const page of list) content.append(item(page));
   for (const g of results) {
     content.append(item({title:g.teams.join(" × "),info:leagues[g.league]+" · "+date.format(new Date(g.kickoff_source_utc)),
-      symbol:"field",href:gameURL(g)},g));
+      symbol:"field",href:gameURL(g)},g,results));
   }
   hits.replaceChildren(content);
   if (view === "menu") hint.textContent = "";
@@ -113,11 +117,11 @@ for (const button of document.querySelectorAll("[data-view]")) {
 }
 close.addEventListener("click",() => directory.close());
 directory.addEventListener("click",event => {
-  if (event.target === directory || event.target.closest("a")) directory.close();
+  if (!event.defaultPrevented && (event.target === directory || event.target.closest("a"))) directory.close();
 });
 directory.addEventListener("close",() => {origin?.focus({preventScroll:true});});
 document.addEventListener("keydown",event => {
-  if (event.isComposing || event.altKey || event.target.matches("input,select,textarea,[contenteditable]")) return;
+  if (event.isComposing || event.altKey || document.querySelector(".match-sheet[open]") || event.target.matches("input,select,textarea,[contenteditable]")) return;
   if (event.key === "/" || ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k")) {
     event.preventDefault();
     openDirectory("search",document.activeElement === document.body ? document.querySelector("[data-view=search]") : document.activeElement);

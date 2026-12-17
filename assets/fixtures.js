@@ -1,0 +1,264 @@
+import {teams} from "./clubs.js";
+import {root, forecasts, gameURL, leagues, pct, icon, saveButton} from "./games.js?v=pt-3";
+
+const lisbon = options => new Intl.DateTimeFormat("pt-PT",{timeZone:"Europe/Lisbon", ...options});
+const day = lisbon({day:"numeric",month:"long"});
+const kickoff = lisbon({hour:"2-digit",minute:"2-digit"});
+const weekday = lisbon({weekday:"short"});
+const outcomes = ["casa","empate","fora"];
+const labels = ["Casa","Empate","Fora"];
+const milli = value => pct.format(value/1000);
+
+function element(type, className, text) {
+  const node = document.createElement(type);
+  node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+export function country(league) {
+  const flag = element("i","flag flag-" + (league === "pt.1" ? "pt" : league === "pl" ? "en" : "de"));
+  flag.setAttribute("aria-hidden","true");
+  return flag;
+}
+
+function team(name) {
+  const initials = name.replace(/\b(FC|AFC|SC|VfL|SV|TSG|CF|AC|CD|FSV|1)\b\.?/gi,"")
+    .trim().split(/[\s-]+/).filter(Boolean);
+  const monogram = initials.length > 1 ? initials.map(word => word[0]).join("") : initials[0] || name;
+  const [label,code,tone] = teams[name] || [name,monogram.slice(0,3).toUpperCase(),"neutral"];
+  const side = element("span","team");
+  const mark = element("span","shield "+tone,code);
+  mark.setAttribute("aria-hidden","true");
+  side.append(mark,element("strong","",label));
+  side.title = name;
+  return side;
+}
+function pair(game) {
+  const wrap = element("div","teams");
+  const vs = element("span","versus","vs");
+  const when = new Date(game.kickoff_source_utc);
+  if (game.league === "pt.1") {
+    vs.textContent = kickoff.format(when);
+    vs.classList.add("time-slot");
+  }
+  wrap.append(team(game.teams[0]),vs,team(game.teams[1]));
+  return wrap;
+}
+
+function probabilities(game) {
+  const chart = element("div","odds-plot");
+  const legend = element("div","distribution");
+  const bar = element("div","ratio");
+  bar.setAttribute("aria-hidden","true");
+  game["1x2_milli"].forEach((value,i) => {
+    const item = element("span","",labels[i]);
+    item.append(element("b","",milli(value)));
+    legend.append(item);
+    const segment = document.createElement("i");
+    segment.style.flexGrow = String(value);
+    bar.append(segment);
+  });
+  chart.append(legend,bar);
+  return chart;
+}
+function decision(game) {
+  const choice = labels[outcomes.indexOf(game.selection)];
+  return element("strong",choice ? "verdict picked" : "verdict",
+    choice ? "Indicação · "+choice : "Sem indicação");
+}
+export function gameCard(game, group) {
+  const card = element("article","game");
+  const top = element("div","game-top");
+  const when = new Date(game.kickoff_source_utc);
+  const meta = element("span","game-date");
+  meta.innerHTML = icon("calendar");
+  meta.append(weekday.format(when).replace(".","")+" · "+day.format(when));
+  top.append(meta,saveButton(game.id,game.teams.join(" × ")));
+  const link = element("a","game-link");
+  link.href = gameURL(game);
+  link.setAttribute("aria-label",game.teams.join(" × ")+" · Abrir análise");
+  const foot = element("div","game-action");
+  const open = element("span","","Análise");
+  open.insertAdjacentHTML("beforeend",icon("arrow"));
+  foot.append(decision(game),open);
+  link.append(pair(game),probabilities(game),foot);
+  linkGame(link,game,group);
+  card.append(top,link);
+  return card;
+}
+
+export function linkRow(row, game, group) {
+  const name = row.cells[1];
+  const trigger = element("a","open-match",name.textContent);
+  trigger.href = gameURL(game);
+  trigger.insertAdjacentHTML("beforeend",icon("next"));
+  linkGame(trigger,game,group);
+  name.replaceChildren(saveButton(game.id,game.teams.join(" × ")),trigger);
+  const values = [...game["1x2_milli"],game.over_2_5_milli,game.btts_milli];
+  values.forEach((value,i) => {
+    const cell = row.cells[row.cells.length-6+i];
+    cell.classList.add("probability",i<3 ? outcomes[i] : "goals");
+    cell.style.setProperty("--p",value/10+"%");
+  });
+}
+
+export function linkGame(link,game,group) {
+  link.setAttribute("aria-haspopup","dialog");
+  link.addEventListener("click",event => {
+    if (event.ctrlKey || event.shiftKey || event.altKey || event.metaKey || event.button !== 0) return;
+    if (typeof HTMLDialogElement === "undefined") return;
+    event.preventDefault();
+    openGame(game,group,link);
+  });
+}
+
+let comparisons;
+function portugal() {
+  if (!comparisons) {
+    comparisons = Promise.all([
+      forecasts(),
+      fetch(new URL("data/forecast-2026-27-j15.json",root)).then(r => {
+        if (!r.ok) throw Error();
+        return r.json();
+      })
+    ]).then(([edition,pt]) => {
+      if (edition.portugal_snapshot_digest !== pt.digest || pt.model !== "poisson_independente") throw Error();
+      return new Map(pt.games.map(g => ["pt.1/"+g.id,g]));
+    }).catch(error => {comparisons=null; throw error;});
+  }
+  return comparisons;
+}
+
+async function modelBreakdown(container,game) {
+  try {
+    const pt = (await portugal()).get(game.id);
+    if (!pt || pt.home !== game.teams[0] || pt.away !== game.teams[1]) throw Error();
+    const matrix = element("table","model-matrix");
+    matrix.innerHTML = "<caption>Probabilidades por modelo</caption><thead><tr><th scope='col'>Modelo</th><th scope='col'>Casa</th><th scope='col'>Empate</th><th scope='col'>Fora</th></tr></thead>";
+    const rows = matrix.createTBody();
+    for (const [name,values] of [
+      ["Poisson",pt.probabilities["1x2"]],
+      ["Elo-Davidson",pt.comparators_1x2.elo_davidson],
+      ["Dixon–Coles",pt.comparators_1x2.dixon_coles]
+    ]) {
+      const row = rows.insertRow();
+      const model = element("th","",name);
+      model.scope = "row";
+      row.append(model);
+      const max = Math.max(...outcomes.map(k=>values[k]));
+      for (const key of outcomes) {
+        const cell = row.insertCell();
+        cell.textContent = pct.format(values[key]);
+        if (values[key] === max) cell.className = "peak";
+      }
+    }
+    container.replaceChildren(matrix,element("p","muted",
+      "O Poisson independente é a referência. Os outros dois modelos medem a divergência. As percentagens de cada modelo são arredondadas separadamente."));
+  } catch {
+    container.replaceChildren(element("p","muted","A comparação entre modelos está indisponível nesta edição."));
+  }
+}
+
+function goals(label,value) {
+  const block = element("div","goal");
+  const bar = element("div","goal-track");
+  bar.style.setProperty("--p",value/10+"%");
+  block.append(element("span","",label),element("b","",milli(value)),bar);
+  return block;
+}
+
+function openGame(game,group,opener) {
+  const dialog = element("dialog","match-sheet");
+  dialog.setAttribute("aria-labelledby","match-title");
+  dialog.innerHTML = `
+    <div class="sheet-top">
+      <span class="competition"></span>
+      <button class="round dismiss" type="button" aria-label="Fechar ficha" autofocus>${icon("close")}</button>
+    </div>
+    <div class="sheet-body">
+      <h2 class="sr-only" id="match-title" aria-live="polite"></h2>
+      <div class="sheet-content"></div>
+    </div>
+    <div class="sheet-bottom">
+      <button class="round previous" type="button" aria-label="Jogo anterior">${icon("prev")}</button>
+      <span class="position"></span>
+      <button class="round following" type="button" aria-label="Jogo seguinte">${icon("next")}</button>
+      <a class="text-link">Ver na lista ${icon("arrow")}</a>
+    </div>`;
+  const find = selector => dialog.querySelector(selector);
+  const prev = find(".previous"), next = find(".following"), close = find(".dismiss");
+  const body = find(".sheet-content");
+  let index = group.indexOf(game);
+  function paint() {
+    const current = group[index];
+    const title = current.teams.join(" × ");
+    const date = new Date(current.kickoff_source_utc);
+    const isPT = current.league === "pt.1";
+    find("#match-title").textContent = title;
+    find(".competition").replaceChildren(country(current.league),leagues[current.league]);
+    find(".sheet-top .save")?.remove();
+    close.before(saveButton(current.id,title));
+    const match = element("div","lineup");
+    const calendar = lisbon({weekday:"long", day:"numeric",month:"long",year:"numeric"});
+    match.append(element("p","match-date",calendar.format(date)),pair(current));
+    if (isPT) match.append(element("small","","Hora de Lisboa"));
+    const reading = element("div","reading");
+    const titleRow = element("div","reading-title");
+    titleRow.append(element("h3","","Previsão 1X2"),decision(current));
+    reading.append(titleRow,probabilities(current));
+    if (!current.selection) {
+      const reason = element("div","explanation");
+      reason.innerHTML = icon("info");
+      reason.append(element("p","",current.reasons.join(". ")+"."));
+      reading.append(reason);
+    }
+    const markets = element("div","goal-grid");
+    markets.append(goals("Mais de 2,5 golos",current.over_2_5_milli),goals("Ambas marcam",current.btts_milli));
+    body.replaceChildren(match,reading,markets);
+    if (isPT) {
+      const models = element("div","model-comparison","A comparar os três modelos…");
+      body.append(models);
+      modelBreakdown(models,current);
+    }
+    const source = element("a","source-link","Edição pré-jogo · Fontes e limites");
+    source.href = new URL((isPT ? "previsoes/" : "previsoes/299/")+"#fontes",root);
+    source.addEventListener("click",leave);
+    body.append(source);
+    find(".sheet-body").scrollTop = 0;
+    find(".position").textContent = `${index+1} / ${group.length}`;
+    prev.disabled = index === 0;
+    next.disabled = index === group.length-1;
+    find(".text-link").href = gameURL(current);
+    find(".sheet-bottom").classList.toggle("single",group.length === 1);
+  }
+  function move(delta) {
+    if (!group[index+delta]) return;
+    index += delta;
+    const active = document.activeElement;
+    paint();
+    if (!active || active.disabled || !active.isConnected) (delta === 1 ? prev : next).focus();
+  }
+  prev.addEventListener("click",()=>move(-1));
+  next.addEventListener("click",()=>move(1));
+  dialog.addEventListener("keydown",event => {
+    if (event.ctrlKey || event.altKey || event.metaKey) return;
+    if (event.key === "ArrowRight") move(1);
+    if (event.key === "ArrowLeft") move(-1);
+  });
+  close.addEventListener("click",()=>dialog.close());
+  function leave() {
+    dialog.close();
+    document.querySelector("#directory[open]")?.close();
+  }
+  find(".text-link").addEventListener("click",leave);
+  dialog.addEventListener("click",event => { if (event.target === dialog) dialog.close(); });
+  dialog.addEventListener("close",()=>{
+    dialog.remove();
+    const target = opener.isConnected ? opener : document.querySelector("#directory[open] #close");
+    target?.focus({preventScroll:true});
+  });
+  document.body.append(dialog);
+  paint();
+  dialog.showModal();
+}

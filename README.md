@@ -10,7 +10,9 @@ Abre o [IANAL no GitHub Pages](https://pulsebreakpt.github.io/IANAL/). Para test
 
 Tema claro com verde, vermelho e dourado, inspirado no ViceOS. A identidade usa ilustrações de futebol geradas para o IANAL e monogramas próprios para as equipas. As fontes são locais e incluem as respetivas licenças em `assets/fonts/`. Big Shoulders Display e Lexend usam a SIL Open Font License. Yellowtail usa Apache 2.0.
 
-Abre a pesquisa com a lupa, com a tecla `/` ou com `Ctrl+K`. O coração guarda um jogo apenas no navegador atual. No telemóvel, desliza pelos jogos da jornada ou abre a lista completa. As fichas e as tabelas partilham os mesmos valores. A jornada mostra percentagens inteiras e as projeções usam uma casa decimal.
+Escolhe uma das cinco ligas na página inicial e desliza pelos primeiros jogos. Na lista completa podes combinar o dia com a equipa, a liga e a decisão do modelo. Abre a pesquisa com a lupa, com a tecla `/` ou com `Ctrl+K`. Também podes procurar as siglas dos escudos. São identificadores gráficos do IANAL, sem vínculo oficial aos clubes. O coração guarda um jogo no navegador atual.
+
+A ficha mostra as probabilidades de vitória, empate e golos. Usa as setas para percorrer a seleção atual ou `Esc` para voltar à lista. Nos nove jogos da Liga Portugal podes comparar Poisson independente, Elo-Davidson e Dixon–Coles. A jornada arredonda os valores 1X2 a inteiros e as fichas a uma casa decimal. O laboratório permite alternar a métrica, explorar os intervalos de calibração e abrir as tabelas que servem de base aos gráficos.
 
 Os testes de interface em `tests/test_ui.py` correm com Chrome e ChromeDriver no PATH. Os restantes testes funcionam só com Python.
 

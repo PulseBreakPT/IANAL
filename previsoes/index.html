@@ -8,8 +8,9 @@
   <title>IANAL · Liga Portugal · Jornada 15</title>
   <link rel="icon" href="../assets/bola.svg" type="image/svg+xml">
   <link rel="preload" href="../assets/fonts/big-shoulders-display.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../assets/site.css?v=pt-2">
-  <script type="module" src="../assets/site.js?v=pt-2"></script>
+  <link rel="stylesheet" href="../assets/site.css?v=pt-3">
+  <link rel="stylesheet" href="../assets/football.css?v=pt-3">
+  <script type="module" src="../assets/site.js?v=pt-3"></script>
 </head>
 <body>
 <a class="skip" href="#main">Saltar para a jornada</a>
@@ -26,7 +27,7 @@
   </div>
 </header>
 <main id="main" class="wrap" tabindex="-1">
-  <section class="premiere" aria-labelledby="headline">
+  <section class="premiere inside" aria-labelledby="headline">
     <img class="poster" src="../assets/jornada.webp" width="1122" height="465" alt="" fetchpriority="high">
     <div class="copy">
       <nav class="crumbs" aria-label="Percurso"><a href="../">Início</a><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#next"/></svg>Liga Portugal</nav>
@@ -36,14 +37,15 @@
     </div>
   </section>
   <section class="panel" id="jornada" aria-labelledby="matchdays">
-    <h2 id="matchdays">A jornada em probabilidades</h2>
+    <h2 id="matchdays">Jogos da jornada</h2>
     <div class="summary">
       <span><strong>9</strong> Jogos analisados</span>
       <span><strong>5</strong> Com indicação</span>
       <span><strong>4</strong> Abstenções</span>
       <span><strong>55,6%</strong> Cobertura</span>
     </div>
-    <p class="muted">A cobertura indica a parte dos jogos em que o modelo assinalou um desfecho. A taxa de acerto ainda não foi apurada. As percentagens 1X2 foram arredondadas para somarem 100%.</p>
+    <div id="dates"></div>
+    <p id="day-count" class="muted" role="status"></p>
 <div class="table-wrap forecast jornada" role="region" aria-label="Probabilidades pré-jogo" tabindex="0"><table><thead>
       <tr><th scope="col">Data</th><th scope="col">Jogo</th><th scope="col">Casa</th><th scope="col">Empate</th><th scope="col">Fora</th><th scope="col">+2,5 golos</th><th scope="col">Ambas marcam</th><th scope="col">Decisão</th></tr></thead><tbody>
       <tr data-id="pt.1/11501"><td>19/12 · 18:00</td><td>FC Alverca – Gil Vicente FC</td><td>38%</td><td>27%</td><td>35%</td><td>46%</td><td>51%</td><td>Abstenção · Probabilidades demasiado próximas</td></tr>
@@ -58,6 +60,7 @@
   </section>
   <section class="panel prose" id="fontes" aria-labelledby="archive-head">
     <h2 id="archive-head">Registo e metodologia</h2>
+    <p>A cobertura indica a parte dos jogos em que o modelo assinalou um desfecho. A taxa de acerto ainda não foi apurada. As percentagens 1X2 da jornada são arredondadas para somarem 100%. A ficha de cada jogo mostra uma casa decimal.</p>
     <p>O modelo calculou as previsões a <time datetime="2026-12-17T01:11:25+00:00">17/12/2026 às 01:11:25 UTC</time> com base em 718 resultados conhecidos até à data de corte. Destes, 125 são da época atual. Os últimos jogos incluídos tiveram lugar a 14 de dezembro.</p>
     <p>O modelo de referência é o Poisson independente. O IANAL compara-o com Elo-Davidson e Dixon–Coles para medir a divergência entre modelos. Abstém-se de indicar um desfecho quando a maior probabilidade fica abaixo de 45%, a distância para a segunda é inferior a 10 pontos, a divergência para essa classe excede 12 pontos ou alguma equipa tem menos de cinco partidas na época.</p>
     <p>As previsões excluem onzes, lesões, fadiga, xG e odds. Ainda não há uma medição prospetiva da precisão. O registo no Git e a impressão digital permitem auditar a edição, sem certificação temporal externa.</p>
@@ -68,6 +71,6 @@
   <span>IANAL · Análise de futebol</span>
   <a href="https://github.com/PulseBreakPT/IANAL">Projeto no GitHub <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#arrow"/></svg></a>
 </footer>
-<script type="module" src="jornada.js?v=pt-2"></script>
+<script type="module" src="jornada.js?v=pt-3"></script>
 </body>
 </html>
