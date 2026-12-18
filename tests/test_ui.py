@@ -225,7 +225,7 @@ class InterfaceTests(unittest.TestCase):
         for width in (390, 1440):
             with self.subTest(width=width):
                 self.size(width)
-                self.navigate("previsoes/299/", "$('#results tr') && $('#count').textContent.includes('799')")
+                self.navigate("previsoes/299/", "$('#results tr') && $('#count').textContent.includes('845')")
                 self.assertEqual(self.js("return $('#results').rows.length"), 25)
                 self.js("$('#more').click()")
                 self.assertEqual(self.js("return $('#results').rows.length"), 50)
@@ -245,6 +245,25 @@ class InterfaceTests(unittest.TestCase):
                 self.navigate("previsoes/500/", "location.pathname==='/previsoes/299/' && $('#results tr')")
                 self.assertIn("de 500", self.js("return $('#count').textContent"))
                 self.assertEqual(self.js("return $('#edition').value"), "500")
+
+    def test_round_of_thirty_leagues(self):
+        for width in (390, 1440):
+            with self.subTest(width=width):
+                self.size(width)
+                self.navigate("previsoes/299/?edicao=30#panel", "$('#results tr') && $('#count').textContent.includes('81')")
+                self.assertEqual(self.js("return $('#coverage-list').children.length"),30)
+                self.js("$('#league').value='mls'; $('#league').dispatchEvent(new Event('change'))")
+                self.assertEqual(self.js("return $('#results').rows.length"),1)
+                self.assertIn("Vancouver",self.js("return $('#results').textContent"))
+                self.js("$('#results .open-match').click()")
+                self.wait("$('.match-sheet[open] .reading')")
+                self.assertIn("MLS",self.js("return $('.match-sheet .competition').textContent"))
+                self.js("$('#tab-golos').click()")
+                self.assertEqual(self.js("return $('#panel-golos .top-scores').children.length"),3)
+                self.js("$('.dismiss').click(); $('#league').value='scope-brasileirao-serie-a'; $('#league').dispatchEvent(new Event('change'))")
+                self.assertIn("Sem previsão nesta ronda",self.js("return $('#count').textContent"))
+                self.assertEqual(self.js("return $('#results').rows.length"),0)
+                self.assertLessEqual(self.js("return document.documentElement.scrollWidth-document.documentElement.clientWidth"),0)
 
     def test_rolling_prediction_details_layout(self):
         for width in (320,390,768,1440):

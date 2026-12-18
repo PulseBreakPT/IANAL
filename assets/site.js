@@ -1,5 +1,5 @@
-import {catalog} from "./catalog.js?v=1";
-import {comparisonURL, country, element, linkGame, teamList} from "./fixtures.js?v=pt-6";
+import {catalog} from "./catalog.js?v=2";
+import {comparisonURL, country, element, linkGame, teamList} from "./fixtures.js?v=pt-9";
 import {root, leagues, clean, matchesTeam, date, icon, gameURL, saved, saveButton} from "./games.js?v=pt-5";
 
 const route = pathname => pathname.replace(/index[.]html$/, "").replace(/\/+$/, "");
@@ -8,7 +8,7 @@ const pages = [
   ["home", "home", "Início", "Jogos por liga e comparação", "", "estadio"],
   ["next", "calendar", "Próximos jogos", "Hoje, amanhã e os dois dias seguintes", "previsoes/hoje/", "jornada"],
   ["portugal", "trophy", "Liga Portugal", "Jornada 15 · Os nove jogos", "previsoes/", "jornada"],
-  ["archive", "chart", "Todos os jogos", "799 jogos, cinco ligas e fichas de previsão", "previsoes/299/", "ligas"],
+  ["archive", "chart", "Todos os jogos", "Fichas e cobertura de 30 ligas", "previsoes/299/", "ligas"],
   ["lab", "flask", "Acerto do modelo", "Quanto acertámos em jogos já disputados", "laboratorio/", "laboratorio"]
 ].map(([key,symbol,title,info,path,art]) => {
   const url = new URL(path, root);
@@ -83,7 +83,7 @@ function item({title,info,symbol,href,current},art) {
 
 function result(game,group) {
   const label = game.teams.join(" × ");
-  const info = leagues[game.league]+" · "+date.format(new Date(game.kickoff_source_utc));
+  const info = (game.competitionLabel ?? leagues[game.league])+" · "+date.format(new Date(game.kickoff_source_utc));
   const line = element("div","hit fixture-hit");
   const link = element(picker ? "button":"a","hit-game");
   link.setAttribute("aria-label",label+" · "+info);
@@ -152,7 +152,7 @@ function draw() {
     if (showingSaved) return saved.has(g.id);
     if (picker?.exclude === g) return false;
     if (league==="saved" ? !saved.has(g.id) : league && league!==g.league) return false;
-    return !q || matchesTeam(g,q) || clean(leagues[g.league]).includes(q);
+    return !q || matchesTeam(g,q) || clean(g.competitionLabel ?? leagues[g.league] ?? "").includes(q);
   });
   const content = document.createDocumentFragment();
   for (const page of list) content.append(item(page));

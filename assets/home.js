@@ -1,8 +1,8 @@
-import {catalog} from "./catalog.js?v=1";
+import {catalog} from "./catalog.js?v=2";
 import "./demo.js";
 import {forecasts, leagues, icon, root} from "./games.js?v=pt-5";
 import {country, gameCard} from "./fixtures.js?v=pt-5";
-import {setupComparison} from "./comparison.js?v=pt-8";
+import {setupComparison} from "./comparison.js?v=pt-9";
 import {setupHighlights} from "./highlights.js?v=pt-5";
 
 const cards = document.getElementById("games");

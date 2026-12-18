@@ -18,7 +18,9 @@ export function element(type, className, text) {
 }
 
 export function country(league) {
-  const flag = element("i","flag flag-" + (league === "pt.1" ? "pt" : league === "pl" ? "en" : "de"));
+  const code = {"pt.1":"pt",pl:"en",bl1:"de",bl2:"de",bl3:"de"}[league];
+  if (!code) return document.createTextNode("");
+  const flag = element("i","flag flag-" + code);
   flag.setAttribute("aria-hidden","true");
   return flag;
 }
@@ -132,7 +134,9 @@ export function linkRow(row, game, group) {
   const trigger = element("a","open-match");
   trigger.setAttribute("aria-label",name.textContent);
   trigger.append(teamList(game,name.textContent.split(" – ")));
-  trigger.href = gameURL(game);
+  const url = new URL(gameURL(game));
+  if (game.roundForecast) url.searchParams.set("edicao","30");
+  trigger.href = url.href;
   trigger.insertAdjacentHTML("beforeend",icon("next"));
   linkGame(trigger,game,group);
   name.replaceChildren(saveButton(game.id,game.teams.join(" × ")),trigger);
@@ -309,8 +313,9 @@ function openGame(game,group,opener) {
     const title = current.teams.join(" × ");
     const date = new Date(current.kickoff_source_utc);
     const isPT = current.league === "pt.1";
+    const round = current.roundForecast;
     find("#match-title").textContent = title;
-    find(".competition").replaceChildren(country(current.league),leagues[current.league]);
+    find(".competition").replaceChildren(country(current.league),current.competitionLabel ?? leagues[current.league]);
     find(".sheet-top .save")?.remove();
     close.before(saveButton(current.id,title));
     const match = element("div","lineup");
@@ -328,9 +333,24 @@ function openGame(game,group,opener) {
       reason.append(element("p","",current.reasons.join(". ")+"."));
       reading.append(reason);
     }
+    if (current.hasRoundForecast) {
+      const newer = element("a","source-link","Ver a previsão da ronda das 30 ligas");
+      const url = new URL(gameURL(current));
+      url.searchParams.set("edicao","30");
+      newer.href=url.href;
+      newer.addEventListener("click",leave);
+      reading.append(newer);
+    }
     const method = [...methodParts(current)];
+    if (round) {
+      method.push(element("p","intel-note",round.kind+". Previsão emitida a "+calendar.format(new Date(round.issuedAt))+
+        ". Probabilidades aos 90 minutos. Não é uma indicação de aposta."));
+      const provenance=element("a","source-link","Consultar fonte desta previsão");
+      provenance.href=round.source;
+      method.push(provenance);
+    }
     if (current.longRange) method.push(element("p","intel-note","Edição de "+calendar.format(new Date(current.longRange.issuedAt))+". Poisson independente, sem onzes, lesões, xG ou odds. Não tem avaliação de confiança nem indicação de aposta."));
-    if (isPT) {
+    if (isPT && !round) {
       const models = element("div","model-comparison","A comparar os três modelos…");
       method.unshift(models);
       modelBreakdown(models,current);
@@ -345,6 +365,17 @@ function openGame(game,group,opener) {
       markets.append(goals("Mais de 2,5 golos",current.over_2_5_milli),goals("Ambas marcam",current.btts_milli));
       goalsTab.push(markets);
     }
+    if (round?.scores.length) {
+      const block=element("div","scores");
+      const list=element("ol","top-scores");
+      for (const score of round.scores) {
+        const li=element("li");
+        li.append(element("b","",score.home+"–"+score.away),element("span","",milli(score.probability_milli)));
+        list.append(li);
+      }
+      block.append(element("span","kicker","Resultados exatos mais prováveis"),list);
+      goalsTab.push(block);
+    }
     body.replaceChildren(match,sheetTabs([
       ["resumo","Resumo",[...summaryParts(current),reading]],
       ["golos","Golos e mercados",goalsTab],
@@ -354,7 +385,9 @@ function openGame(game,group,opener) {
     find(".position").textContent = `${index+1} / ${group.length}`;
     prev.disabled = index === 0;
     next.disabled = index === group.length-1;
-    find(".text-link").href = gameURL(current);
+    const self = new URL(gameURL(current));
+    if (round) self.searchParams.set("edicao","30");
+    find(".text-link").href = self.href;
     find(".compare-link").href = comparisonURL(current);
     find(".sheet-bottom").classList.toggle("single",group.length === 1);
   }
