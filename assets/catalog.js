@@ -1,3 +1,4 @@
+import {mergeRound} from "./round-coverage.js?v=1";
 import {forecasts,leagues,root} from "./games.js?v=pt-5";
 
 const codes = Object.fromEntries(Object.entries(leagues).map(([k,v])=>[v,k]));
@@ -10,11 +11,12 @@ export function catalog() {
     fetch(new URL("data/previsoes-500.json",root)).then(r=>{
       if(!r.ok) throw Error("Edição de longo prazo indisponível");
       return r.json();
-    }).catch(()=>null)
-  ]).then(([original,extension])=>{
+    }).catch(()=>null),
+    fetch(new URL("data/previsoes-30-ligas.json",root)).then(r=>r.ok ? r.json() : null).catch(()=>null)
+  ]).then(([original,extension,round])=>{
     if (!extension) {
       loading = null;
-      return {...original, extensionUnavailable:true};
+      return mergeRound({...original, extensionUnavailable:true},round);
     }
     const ids = new Set(original.games.map(g=>g.id));
     const issued = Date.parse(extension.issued_at);
@@ -35,8 +37,8 @@ export function catalog() {
         selection:null, reasons:["Horizonte superior a 21 dias; horário provisório"],
         longRange:{issuedAt:extension.issued_at,rates:g.expected_goals,scores:g.top_scores}};
     });
-    return {...original, extensionIssuedAt:extension.issued_at,
-      games:[...original.games,...additions].sort((a,b)=>Date.parse(a.kickoff_source_utc)-Date.parse(b.kickoff_source_utc)||a.id.localeCompare(b.id))};
+    return mergeRound({...original, extensionIssuedAt:extension.issued_at,
+      games:[...original.games,...additions].sort((a,b)=>Date.parse(a.kickoff_source_utc)-Date.parse(b.kickoff_source_utc)||a.id.localeCompare(b.id))},round);
   }).catch(error=>{loading=null;throw error;});
   return loading;
 }
