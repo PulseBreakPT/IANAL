@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "matches": [
+    {
+      "id": "de.1/ol/83273",
+      "kickoff": "2026-12-18T19:30:00+00:00",
+      "reviewed_at": "2026-12-18T04:02:00+00:00",
+      "evidence": "O Bayern teve quase uma semana para preparar este jogo, depois de sete encontros em 24 dias. O Werder venceu apenas uma das últimas nove deslocações na liga, contando a época anterior.",
+      "counterEvidence": "O Bayern confirmou a suspensão de Kimmich e as ausências de Kane, Neuer e Musiala. Do lado do Werder, o capitão Marco Friedl também está suspenso.",
+      "watch": "Confirmar os onzes e quem assume a criação no meio-campo do Bayern. O modelo atual não mede estas ausências.",
+      "sources": [
+        {"label":"Bayern · antevisão e conferência","url":"https://fcbayern.com/en/news/matchpreviews/2026/12/preview-bayern-vs.-werder-bremen-bundesliga-md14"},
+        {"label":"Bundesliga · ficha oficial","url":"https://www.bundesliga.com/en/bundesliga/matchday/2026-2027/14/fc-bayern-muenchen-vs-sv-werder-bremen/liveticker/"}
+      ]
+    },
+    {
+      "id": "de.2/ol/83760",
+      "kickoff": "2026-12-18T17:30:00+00:00",
+      "reviewed_at": "2026-12-18T04:02:00+00:00",
+      "evidence": "O Osnabrück chega a este jogo sem vencer há seis jornadas. Segundo o Nürnberg, desde 25 de outubro marcou apenas um golo, de penálti.",
+      "counterEvidence": "Na antevisão do Osnabrück, a equipa visitante cedeu 15 grandes ocasiões, contra 30 do Nürnberg. O Nürnberg também sofreu nove golos de bola parada.",
+      "watch": "O melhor marcador do Nürnberg, Mohamed Ali Zoma, continua indisponível, segundo a antevisão visitante. Confirmar no onze quem assume esse papel.",
+      "sources": [
+        {"label":"Nürnberg · análise do jogo","url":"https://www.fcn.de/en/news/artikel/spieltagscheck-ein-entscheidender-unterschied/"},
+        {"label":"Osnabrück · antevisão","url":"https://www.vfl.de/news/vorbericht-fcnosn"}
+      ]
+    },
+    {
+      "id": "de.2/ol/83766",
+      "kickoff": "2026-12-18T17:30:00+00:00",
+      "reviewed_at": "2026-12-18T04:02:00+00:00",
+      "evidence": "A vitória recente em Karlsruhe foi a primeira do Kiel fora de casa nesta época. Um jogo não basta para concluir que melhorou nas deslocações.",
+      "counterEvidence": "O Kiel chega ao jogo três pontos e dois lugares acima do Cottbus, que venceu apenas uma vez nas últimas nove jornadas.",
+      "watch": "Confirmar as equipas iniciais. A forma fora do Kiel e a sequência recente do Cottbus não apontam necessariamente na mesma direção.",
+      "sources": [
+        {"label":"Holstein Kiel · antevisão","url":"https://www.holstein-kiel.de/news-profis/stoerche-peilen-in-cottbus-erfolgreichen-jahresabschluss-an/"}
+      ]
+    },
+    {
+      "id": "de.3/ol/84920",
+      "kickoff": "2026-12-18T18:00:00+00:00",
+      "reviewed_at": "2026-12-18T04:02:00+00:00",
+      "evidence": "O Viktoria Köln chega com sete vitórias consecutivas e 13 jogos da liga sem perder, segundo a antevisão do clube.",
+      "counterEvidence": "O Waldhof Mannheim mudou recentemente de treinador. Asif Saric iniciou a passagem interina com uma vitória por 1–0 sobre o Regensburg. Um jogo não demonstra uma recuperação sustentada.",
+      "watch": "O onze e a disposição inicial do Mannheim podem dar informação que a sequência anterior à mudança de treinador não capta.",
+      "sources": [
+        {"label":"Viktoria Köln · antevisão","url":"https://viktoria1904.de/das-duell-der-drittliga-dinos-zum-abschluss-des-jahres/"}
+      ]
+    }
+  ]
+}
