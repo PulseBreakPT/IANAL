@@ -1,5 +1,6 @@
 import {teams} from "./clubs.js";
-import {root, forecasts, gameURL, leagues, pct, icon, saveButton} from "./games.js?v=pt-4";
+import {root, forecasts, gameURL, leagues, pct, icon, saveButton} from "./games.js?v=pt-5";
+import {confidenceChip, eliteBadge, goalParts, methodParts, outcomeLabel, summaryParts} from "./insights.js?v=pt-5";
 
 const lisbon = options => new Intl.DateTimeFormat("pt-PT",{timeZone:"Europe/Lisbon", ...options});
 const day = lisbon({day:"numeric",month:"long"});
@@ -59,21 +60,40 @@ function pair(game) {
   return wrap;
 }
 
-function probabilities(game) {
+// Percentagens inteiras que somam sempre 100, pelo método dos maiores restos.
+export function percents(values) {
+  const raw = values.map(v=>v/10), parts = raw.map(Math.floor);
+  const order = [0,1,2].sort((a,b)=>(raw[b]-parts[b])-(raw[a]-parts[a]));
+  for (const k of order.slice(0,100-parts.reduce((sum,n)=>sum+n,0))) parts[k]++;
+  return parts;
+}
+const leader = values => values.indexOf(Math.max(...values));
+function probabilities(game,rounded) {
   const chart = element("div","odds-plot");
   const legend = element("div","distribution");
   const bar = element("div","ratio");
   bar.setAttribute("aria-hidden","true");
-  game["1x2_milli"].forEach((value,i) => {
-    const item = element("span","",labels[i]);
-    item.append(element("b","",milli(value)));
+  const values = game["1x2_milli"], top = leader(values), whole = percents(values);
+  values.forEach((value,i) => {
+    const item = element("span",i === top ? "is-top" : "",labels[i]);
+    item.append(element("b","",rounded ? pct.format(whole[i]/100) : milli(value)));
     legend.append(item);
     const segment = document.createElement("i");
     segment.style.flexGrow = String(value);
+    if (i === top) segment.className = "is-top";
     bar.append(segment);
   });
   chart.append(legend,bar);
   return chart;
+}
+// Um só resultado previsto por jogo, com o nível de confiança ao lado.
+function prediction(game) {
+  const info = game.insight?.confidence;
+  if (!info) return decision(game);
+  const box = element("span","forecast-pick");
+  box.append(element("small","","Previsão"),element("strong","",outcomeLabel(info.outcome,game)),confidenceChip(game,"card"));
+  if (game.insight.safest.elite) box.append(eliteBadge());
+  return box;
 }
 function decision(game) {
   const choice = labels[outcomes.indexOf(game.selection)];
@@ -96,10 +116,10 @@ export function gameCard(game, group) {
   const description = "odds-"+game.id.replace("/","-");
   link.setAttribute("aria-describedby",description);
   const foot = element("div","game-action");
-  const open = element("span","","Análise");
+  const open = element("span","go","Análise");
   open.insertAdjacentHTML("beforeend",icon("arrow"));
-  foot.append(decision(game),open);
-  const plot = probabilities(game);
+  foot.append(prediction(game),open);
+  const plot = probabilities(game,true);
   plot.id = description;
   link.append(pair(game),plot,foot);
   linkGame(link,game,group);
@@ -121,7 +141,10 @@ export function linkRow(row, game, group) {
     const cell = row.cells[row.cells.length-6+i];
     cell.classList.add("probability",i<3 ? outcomes[i] : "goals");
     cell.style.setProperty("--p",value/10+"%");
+    if (i === leader(game["1x2_milli"])) cell.classList.add("peak");
   });
+  const chip = confidenceChip(game,"row");
+  if (chip) row.cells[row.cells.length-1].append(chip);
 }
 
 export function linkGame(link,game,group) {
@@ -170,12 +193,16 @@ async function modelBreakdown(container,game) {
     const matrix = element("table","model-matrix");
     matrix.innerHTML = "<caption>Probabilidades por modelo</caption><thead><tr><th scope='col'>Modelo</th><th scope='col'>Casa</th><th scope='col'>Empate</th><th scope='col'>Fora</th></tr></thead>";
     const rows = matrix.createTBody();
+    const models = [pt.probabilities["1x2"],pt.comparators_1x2.elo_davidson,pt.comparators_1x2.dixon_coles];
+    const consensus = Object.fromEntries(outcomes.map(k=>[k,models.reduce((sum,m)=>sum+m[k],0)/3]));
     for (const [name,values] of [
       ["Poisson",primary],
       ["Elo-Davidson",normalized(pt.comparators_1x2.elo_davidson)],
-      ["Dixon–Coles",normalized(pt.comparators_1x2.dixon_coles)]
+      ["Dixon–Coles",normalized(pt.comparators_1x2.dixon_coles)],
+      ["Consenso",normalized(consensus)]
     ]) {
       const row = rows.insertRow();
+      if (name === "Consenso") row.className = "consensus-row";
       const model = element("th","",name);
       model.scope = "row";
       row.append(model);
@@ -189,7 +216,7 @@ async function modelBreakdown(container,game) {
     const spread = new Intl.NumberFormat("pt-PT",{maximumFractionDigits:1}).format(pt.primary_outcome_spread*100);
     const outcome = ["a vitória da equipa da casa","o empate","a vitória da equipa visitante"][primary.indexOf(Math.max(...primary))];
     container.replaceChildren(matrix,element("p","muted",
-      "No modelo de referência, Poisson independente, o desfecho mais provável é "+outcome+". Para esse desfecho, a diferença entre a previsão mais alta e a mais baixa é de "+spread+" pontos percentuais."));
+      "No modelo de referência, Poisson independente, o desfecho mais provável é "+outcome+". Para esse desfecho, a diferença entre a previsão mais alta e a mais baixa é de "+spread+" pontos percentuais. O consenso é a média dos três modelos e teve o menor log loss no arquivo histórico."));
   } catch {
     container.replaceChildren(element("p","muted","A comparação entre modelos está indisponível nesta edição."));
   }
@@ -201,6 +228,57 @@ function goals(label,value) {
   bar.style.setProperty("--p",value/10+"%");
   block.append(element("span","",label),element("b","",milli(value)),bar);
   return block;
+}
+
+let activeTab = "resumo";
+function sheetTabs(sections) {
+  const wrap = element("div","sheet-tabs");
+  const list = element("div","tab-list");
+  list.setAttribute("role","tablist");
+  list.setAttribute("aria-label","Secções da análise");
+  const tabs = [], panels = [];
+  if (!sections.some(([key])=>key===activeTab)) activeTab = sections[0][0];
+  function select(key,focus) {
+    activeTab = key;
+    sections.forEach(([name],i) => {
+      const on = name === key;
+      tabs[i].setAttribute("aria-selected",String(on));
+      tabs[i].tabIndex = on ? 0 : -1;
+      panels[i].hidden = !on;
+      if (on && focus) tabs[i].focus();
+    });
+  }
+  for (const [key,label,parts] of sections) {
+    const [main,rest=""] = label.split(" e ");
+    const tab = element("button","tab",main);
+    if (rest) tab.append(element("span","tab-more"," e "+rest));
+    tab.type = "button";
+    tab.id = "tab-"+key;
+    tab.dataset.testid = "sheet-tab-"+key;
+    tab.setAttribute("role","tab");
+    tab.setAttribute("aria-controls","panel-"+key);
+    tab.addEventListener("click",()=>select(key));
+    const panel = element("div","tab-panel");
+    panel.id = "panel-"+key;
+    panel.dataset.testid = "sheet-panel-"+key;
+    panel.setAttribute("role","tabpanel");
+    panel.setAttribute("aria-labelledby",tab.id);
+    panel.append(...parts);
+    tabs.push(tab);
+    panels.push(panel);
+    list.append(tab);
+  }
+  list.addEventListener("keydown",event => {
+    const step = {ArrowRight:1,ArrowLeft:-1}[event.key];
+    if (!step) return;
+    event.stopPropagation();
+    event.preventDefault();
+    const i = sections.findIndex(([key])=>key===activeTab);
+    select(sections[(i+step+sections.length)%sections.length][0],true);
+  });
+  wrap.append(list,...panels);
+  select(activeTab);
+  return wrap;
 }
 
 function openGame(game,group,opener) {
@@ -241,7 +319,7 @@ function openGame(game,group,opener) {
     if (isPT) match.append(element("small","","Hora de Lisboa"));
     const reading = element("div","reading");
     const titleRow = element("div","reading-title");
-    titleRow.append(element("h3","","Previsão 1X2"),decision(current));
+    titleRow.append(element("h3","","Probabilidades 1X2"),decision(current));
     reading.append(titleRow,probabilities(current));
     if (!current.selection) {
       const reason = element("div","explanation");
@@ -249,18 +327,27 @@ function openGame(game,group,opener) {
       reason.append(element("p","",current.reasons.join(". ")+"."));
       reading.append(reason);
     }
-    const markets = element("div","goal-grid");
-    markets.append(goals("Mais de 2,5 golos",current.over_2_5_milli),goals("Ambas marcam",current.btts_milli));
-    body.replaceChildren(match,reading,markets);
+    const method = [...methodParts(current)];
     if (isPT) {
       const models = element("div","model-comparison","A comparar os três modelos…");
-      body.append(models);
+      method.unshift(models);
       modelBreakdown(models,current);
     }
     const source = element("a","source-link","Edição pré-jogo · Fontes e limites");
     source.href = new URL((isPT ? "previsoes/" : "previsoes/299/")+"#fontes",root);
     source.addEventListener("click",leave);
-    body.append(source);
+    method.push(source);
+    const goalsTab = goalParts(current);
+    if (!goalsTab.length) {
+      const markets = element("div","goal-grid");
+      markets.append(goals("Mais de 2,5 golos",current.over_2_5_milli),goals("Ambas marcam",current.btts_milli));
+      goalsTab.push(markets);
+    }
+    body.replaceChildren(match,sheetTabs([
+      ["resumo","Resumo",[...summaryParts(current),reading]],
+      ["golos","Golos e mercados",goalsTab],
+      ["metodo","Modelos e método",method]
+    ]));
     find(".sheet-body").scrollTop = 0;
     find(".position").textContent = `${index+1} / ${group.length}`;
     prev.disabled = index === 0;

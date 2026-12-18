@@ -1,17 +1,23 @@
-import {leagues, clean, matchesTeam, date, pct, forecasts, labelRow} from "../../assets/games.js?v=pt-4";
-import {country, linkRow} from "../../assets/fixtures.js?v=pt-4";
-import {makeCalendar, gameDay} from "../../assets/calendar.js?v=pt-4";
+import {leagues, clean, matchesTeam, date, pct, forecasts, labelRow} from "../../assets/games.js?v=pt-5";
+import {country, linkRow} from "../../assets/fixtures.js?v=pt-5";
+import {eliteBadge, marketLabel, whole} from "../../assets/insights.js?v=pt-5";
+import {makeCalendar, gameDay} from "../../assets/calendar.js?v=pt-5";
 
 const $ = id => document.getElementById(id);
 const outcomes = {casa:"Casa",empate:"Empate",fora:"Fora"};
 function show(d) {
   const selected = d.games.filter(g => g.selection !== null).length;
-  $("status").textContent = `${selected} com indicação · ${d.games.length-selected} abstenções`;
+  const high = d.games.filter(g => g.insight?.confidence.tier === "alta").length;
+  const elite = d.games.filter(g => g.insight?.safest.elite).length;
+  $("status").textContent = `${selected} com indicação · ${d.games.length-selected} abstenções` + (d.intelligence ? ` · ${high} de confiança alta · ${elite} elite` : "");
   $("horizon").textContent = `De ${date.format(new Date(d.games[0].kickoff_source_utc))} a ${date.format(new Date(d.games.at(-1).kickoff_source_utc))} · Edição de ${date.format(new Date(d.issued_at))} · Hora de Lisboa`;
   const query = new URLSearchParams(location.search);
   const match = d.games.find(g => g.id === query.get("jogo"));
   if (match) $("search").value = match.teams.join(" ");
   else if (Object.hasOwn(leagues,query.get("liga"))) $("league").value = query.get("liga");
+  const smart = Boolean(d.intelligence);
+  document.querySelectorAll(".intel-control").forEach(label => {label.hidden = !smart;});
+  if (smart && query.get("ordem") === "seguras") $("order").value = "safe";
   let limit = 25, day = "", pool = [];
   const refresh = makeCalendar($("dates"),date => {
     day = date;
@@ -35,33 +41,46 @@ function show(d) {
       tag.textContent = g.selection ? outcomes[g.selection] : "Abstenção";
       decision.append(tag);
       if (!g.selection) decision.append(g.reasons.join(" · "));
+      if (g.insight) {
+        const safe = document.createElement("small");
+        safe.className = "row-safe";
+        safe.append("Mais segura · "+marketLabel(g.insight.safest.market,g)+" ",Object.assign(document.createElement("b"),{textContent:whole(g.insight.safest.p)}));
+        if (g.insight.safest.elite) safe.append(eliteBadge());
+        decision.append(safe);
+      }
       labelRow(tr);
       linkRow(tr,g,matches);
     }
     $("count").textContent = matches.length === 1 ? "1 jogo encontrado." : matches.length ?
       `${Math.min(limit,matches.length)} de ${matches.length} jogos encontrados.` : "Sem jogos. Experimenta outra equipa ou limpa os filtros.";
     $("more").hidden = matches.length <= limit;
-    $("reset").disabled = !(clean($("search").value) || $("league").value || $("filter").value || day);
+    $("reset").disabled = !(clean($("search").value) || $("league").value || $("filter").value ||
+      $("confidence").value || $("order").value || day);
     $("results").closest(".table-wrap").hidden = !matches.length;
   }
   function applyFilters(event) {
-    if (event && (query.has("jogo") || query.has("liga"))) {
+    if (event && (query.has("jogo") || query.has("liga") || query.has("ordem"))) {
       query.delete("jogo");
       query.delete("liga");
+      query.delete("ordem");
       history.replaceState(null,"",location.pathname + location.hash);
     }
     const q = clean($("search").value), league = $("league").value, filter = $("filter").value;
+    const tier = $("confidence").value;
     pool = d.games.filter(g => (!league || g.league === league) &&
-      (!filter || (filter === "selected") === Boolean(g.selection)) && matchesTeam(g,q));
+      (!filter || (filter === "selected") === Boolean(g.selection)) &&
+      (!tier || (tier === "elite" ? g.insight?.safest.elite : g.insight?.confidence.tier === tier)) && matchesTeam(g,q));
+    // Mais seguras primeiro: probabilidade ajustada da escolha mais segura, depois a data.
+    if ($("order").value === "safe") pool.sort((a,b) => (b.insight?.safest.p ?? 0)-(a.insight?.safest.p ?? 0));
     day = refresh(pool,day);
     limit = 25;
     rows();
   }
-  for (const [id,event] of [["search","input"],["league","change"],["filter","change"]]) {
+  for (const [id,event] of [["search","input"],["league","change"],["filter","change"],["confidence","change"],["order","change"]]) {
     $(id).addEventListener(event,applyFilters);
   }
   $("reset").addEventListener("click",event => {
-    $("search").value = $("league").value = $("filter").value = day = "";
+    $("search").value = $("league").value = $("filter").value = $("confidence").value = $("order").value = day = "";
     applyFilters(event);
     $("search").focus();
   });

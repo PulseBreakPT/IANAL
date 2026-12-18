@@ -44,7 +44,7 @@
 }
 .team-list .team strong,.schedule .team strong { min-width:0; text-wrap:pretty; font-weight:600 }
 .schedule .shield,.team-list .shield { flex:none; font-size:.59rem; letter-spacing:0 }
-.schedule .versus,.schedule .game-action span { display:none }
+.schedule .versus,.schedule .game-action .go { display:none }
 .schedule .game-action { border:none; margin:0; min-height:0; justify-content:center }
 .schedule .list-time { display:block; font-size:1rem; color:var(--green); font-weight:650 }
 .schedule .distribution b { font-size:1.03rem }
@@ -71,7 +71,7 @@
   .schedule .game { padding:.12rem .94rem .85rem }
   .schedule .game-link { grid-template-columns:minmax(0,1fr) minmax(8.8rem,44%); gap:.7rem }
   .schedule .game-action { grid-column:1/-1; justify-content:space-between }
-  .schedule .game-action span { display:flex }
+  .schedule .game-action .go { display:flex }
   .schedule .team { font-size:.85rem; gap:.4rem }
   .schedule .distribution { font-size:.7rem; gap:.1rem }
   .schedule .distribution b { font-size:.8rem }

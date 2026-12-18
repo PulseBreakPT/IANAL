@@ -1,4 +1,4 @@
-import {icon} from "./games.js?v=pt-4";
+import {icon} from "./games.js?v=pt-5";
 
 const format = options => new Intl.DateTimeFormat("pt-PT",{timeZone:"Europe/Lisbon", ...options});
 const dayLabel = format({weekday:"short"});
@@ -54,7 +54,7 @@ export function makeCalendar(container,onChange) {
     const selected = counts.has(current) ? current : "";
     const fragment = document.createDocumentFragment();
     let active;
-    for (const [id,{date,n}] of counts) {
+    for (const [id,{date,n}] of [...counts].sort(([a],[b])=>a<b ? -1 : 1)) {
       const label = accessible.format(date)+" · "+n+(n===1 ? " jogo" : " jogos");
       const day = button(label,"<span>"+dayLabel.format(date).replace(".","")+"</span><b>"+dateLabel.format(date).replace(".","")+"</b>");
       day.title = label;

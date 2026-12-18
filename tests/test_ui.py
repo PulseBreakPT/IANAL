@@ -123,7 +123,7 @@ class InterfaceTests(unittest.TestCase):
         self.wait("$('#hits .save[aria-pressed=true]')")
         self.js("$('#close').click(); $('.game-link').click()")
         self.wait("$('.match-sheet[open] .model-matrix tbody tr')")
-        self.assertEqual(self.js("return document.querySelectorAll('.model-matrix tbody tr').length"),3)
+        self.assertEqual(self.js("return document.querySelectorAll('.model-matrix tbody tr').length"),4)
         self.assertTrue(self.js("return $('.match-sheet .save').getAttribute('aria-pressed')==='true'"))
         self.js("$('.sheet-bottom .text-link').click()")
         self.wait("$('#results .save[aria-pressed=true]')")
@@ -173,7 +173,7 @@ class InterfaceTests(unittest.TestCase):
                 self.assertTrue(self.js("""
                     const rows = [...document.querySelectorAll('.model-matrix tbody tr')];
                     const cells = row => [...row.querySelectorAll('td')].map(td=>td.textContent);
-                    return rows.length===3 && cells(rows[0]).every((p,j)=>p===document.querySelectorAll('.reading .distribution b')[j].textContent)
+                    return rows.length===4 && cells(rows[0]).every((p,j)=>p===document.querySelectorAll('.reading .distribution b')[j].textContent)
                       && rows.every(row=>cells(row).reduce((sum,p)=>sum+Math.round(10*parseFloat(p.replace(',','.'))),0)===1000);
                 """))
                 self.assertTrue(self.js(f"""
@@ -330,3 +330,43 @@ class InterfaceTests(unittest.TestCase):
         self.assertIn("Marítimo",self.js("return $('.duel-slot:last-child').textContent"))
         self.js("document.querySelectorAll('.game .save[aria-pressed=true]').forEach(button=>button.click())")
         self.assertEqual(self.js("return $('.mobile [data-view=saved]').dataset.count"),"")
+
+    def test_intelligence_layer(self):
+        self.size(390)
+        self.navigate("", "$('#podium .pick-link') && $('#truth-elite').textContent.endsWith('%')")
+        self.assertEqual(self.js("return [document.querySelectorAll('#podium .pick').length,document.querySelectorAll('#pick-list .pick').length,document.querySelectorAll('#podium .is-elite').length]"),[3,9,3])
+        self.assertTrue(self.js("return document.querySelectorAll('.game .forecast-pick .confidence').length===9 && $('#truth-safe').textContent.endsWith('%')"))
+        self.assertTrue(self.js("return [...document.querySelectorAll('.game .distribution')].every(d=>[...d.querySelectorAll('b')].reduce((s,b)=>s+parseInt(b.textContent),0)===100 && d.querySelectorAll('.is-top').length===1)"))
+        self.js("$('#podium .pick-link').click()")
+        self.wait("$('.match-sheet[open] .sheet-tabs')")
+        self.assertEqual(self.js("return $('.match-sheet .position').textContent"),"1 / 12")
+        self.assertEqual(self.js("return [...document.querySelectorAll('.tab-panel')].map(p=>p.hidden)"),[False,True,True])
+        self.assertTrue(self.js("return !!$('#panel-resumo .intel-meter') && !!$('#panel-resumo .intel-safe.is-elite')"))
+        overflow = """
+            return [...document.querySelectorAll('.tab-panel:not([hidden]),.tab-panel:not([hidden]) *')]
+              .filter(e=>e.clientWidth && e.scrollWidth-e.clientWidth>2).map(e=>[e.className,e.scrollWidth-e.clientWidth]).slice(0,4)
+        """
+        self.assertEqual(self.js(overflow),[])
+        self.js("$('#tab-golos').click()")
+        self.assertEqual(self.js("return document.querySelectorAll('#panel-golos .score-grid tbody td').length"),36)
+        self.assertEqual(self.js("return document.querySelectorAll('.score-grid td.top').length"),3)
+        self.assertEqual(self.js("return document.querySelectorAll('.ladder .split').length"),4)
+        self.assertEqual(self.js(overflow),[])
+        self.js("$('.following').click()")
+        self.assertEqual(self.js("return $('#tab-golos').getAttribute('aria-selected')"),"true")
+        self.js("$('#tab-golos').focus(); $('#tab-golos').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))")
+        self.assertEqual(self.js("return [$('.match-sheet .position').textContent, document.activeElement.id, !!$('#panel-metodo .factors')]"),["2 / 12","tab-metodo",True])
+        self.js("$('#tab-resumo').click()")
+        self.js("$('.dismiss').click()")
+        self.navigate("previsoes/299/?ordem=seguras", "$('#results tr .confidence')")
+        self.assertEqual(self.js("return $('#order').value"),"safe")
+        self.js("$('#order').value=''; $('#confidence').value='alta'; $('#confidence').dispatchEvent(new Event('change'))")
+        self.assertTrue(self.js("return [...$('#results').rows].every(r=>r.querySelector('.confidence.alta'))"))
+        self.assertEqual(self.js("return $('#results').rows.length"),8)
+        self.js("$('#confidence').value='elite'; $('#confidence').dispatchEvent(new Event('change'))")
+        self.assertEqual(self.js("return [...$('#results').rows].filter(r=>r.querySelector('.row-safe .elite')).length"),6)
+        self.navigate("laboratorio/#confianca", "$('#tier-plot .tier-line')")
+        self.assertEqual(self.js("return document.querySelectorAll('#tier-plot .tier-line').length"),3)
+        self.assertEqual(self.js("return document.querySelectorAll('#coverage-plot .coverage-line').length"),5)
+        self.assertTrue(self.js("return $('#trust-elite').textContent.endsWith('%')"))
+        self.assertFalse(self.js("return $('#confianca').hidden"))

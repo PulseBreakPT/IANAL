@@ -1,6 +1,7 @@
-import {date, gameURL, leagues, icon} from "./games.js?v=pt-4";
-import {comparisonURL, country, element, linkGame, milli, teamList} from "./fixtures.js?v=pt-4";
-import {openPicker} from "./site.js?v=pt-4";
+import {date, gameURL, leagues, icon} from "./games.js?v=pt-5";
+import {comparisonURL, country, element, linkGame, milli, teamList} from "./fixtures.js?v=pt-5";
+import {openPicker} from "./site.js?v=pt-5";
+import {confidenceChip} from "./insights.js?v=pt-5";
 
 const metrics = ["Vitória da casa","Empate","Vitória de fora","Mais de 2,5 golos","Ambas marcam"];
 const values = game => [...game["1x2_milli"],game.over_2_5_milli,game.btts_milli];
@@ -29,6 +30,8 @@ export function setupComparison(games) {
     link.href = gameURL(game);
     link.setAttribute("aria-label",label+" · "+game.teams.join(" × ")+" · Abrir ficha");
     link.append(info,teamList(game));
+    const chip = confidenceChip(game,"duel-"+index);
+    if (chip) link.append(chip);
     linkGame(link,game,pair);
     const change = element("button","change-game","Trocar jogo");
     change.type = "button";

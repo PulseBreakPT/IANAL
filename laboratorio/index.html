@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fafbf7">
   <meta name="description" content="Validação histórica do IANAL com comparação de modelos, calibração, arquivo completo e fontes.">
-  <title>IANAL · Laboratório científico</title>
+  <title>IANAL · Acerto do modelo</title>
   <link rel="icon" href="../assets/bola.svg" type="image/svg+xml">
   <link rel="preload" href="../assets/fonts/big-shoulders-display.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../assets/site.css?v=pt-4">
-  <link rel="stylesheet" href="../assets/football.css?v=pt-4">
-  <link rel="stylesheet" href="../assets/edition.css?v=pt-4">
-  <script type="module" src="../assets/site.js?v=pt-4"></script>
+  <link rel="stylesheet" href="../assets/site.css?v=pt-5">
+  <link rel="stylesheet" href="../assets/football.css?v=pt-5">
+  <link rel="stylesheet" href="../assets/edition.css?v=pt-5">
+  <link rel="stylesheet" href="../assets/intelligence.css?v=pt-5">
+  <script type="module" src="../assets/site.js?v=pt-5"></script>
 </head>
 <body>
 <a class="skip" href="#main">Saltar para o laboratório</a>
@@ -21,8 +22,8 @@
     <nav class="primary" aria-label="Navegação principal">
       <a href="../">Início</a>
       <a href="../previsoes/">Liga Portugal</a>
-      <a href="../previsoes/299/">Projeções</a>
-      <a href="../laboratorio/" aria-current="page">Laboratório</a>
+      <a href="../previsoes/299/">Todos os jogos</a>
+      <a href="../laboratorio/" aria-current="page">Acerto do modelo</a>
     </nav>
     <div class="actions"></div>
   </div>
@@ -31,14 +32,14 @@
   <section class="premiere inside" aria-labelledby="headline">
     <img class="poster" src="../assets/laboratorio.webp" width="1122" height="466" alt="" fetchpriority="high">
     <div class="copy">
-      <nav class="crumbs" aria-label="Percurso"><a href="../">Início</a><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=pt-4#next"/></svg>Laboratório</nav>
+      <nav class="crumbs" aria-label="Percurso"><a href="../">Início</a><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=pt-5#next"/></svg>Acerto do modelo</nav>
       <h1 id="headline"><em>Análise</em> <strong>histórica<span>.</span></strong></h1>
       <p class="lead">Compara quatro modelos em jogos já disputados. As previsões foram reconstruídas depois dos jogos.</p>
       <p id="status" role="status">A carregar os resultados históricos…</p>
     </div>
   </section>
   <nav class="tabs" aria-label="Secções do laboratório">
-    <a href="#modelos">Modelos</a><a href="#calibracao">Calibração</a><a href="#arquivo">Arquivo</a><a href="#fontes">Fontes</a>
+    <a href="#modelos">Modelos</a><a href="#confianca">Confiança</a><a href="#calibracao">Calibração</a><a href="#arquivo">Arquivo</a><a href="#fontes">Fontes</a>
   </nav>
 <noscript><p>O painel interativo precisa de JavaScript. Podes abrir <a href="../data/lab-pt.json">os dados completos</a>.</p></noscript>
 <section id="modelos" class="panel metrics" aria-labelledby="arena-title" hidden>
@@ -58,6 +59,22 @@
 </div>
 <p class="muted">↓ Menor é melhor. ↑ Maior é melhor. O log loss penaliza probabilidades muito confiantes quando estão erradas. Brier mede o erro quadrático das probabilidades. Um traço indica que o modelo não calcula esse mercado.</p>
 </details>
+</section>
+<section id="confianca" class="panel trust" aria-labelledby="trust-title" data-testid="confidence-validation" hidden>
+<h2 id="trust-title">Validação da confiança</h2>
+<p class="muted">Aplicámos ao arquivo as mesmas regras usadas nas previsões: o nível de confiança, a escolha mais segura e o consenso dos três modelos. Para cada nível, compara o acerto estimado com o acerto real. A linha fina indica o intervalo de Wilson a 95%.</p>
+<div class="cal-key"><span>Acerto estimado</span><span>Acerto real</span></div>
+<div id="tier-plot" class="tier-plot" role="list" aria-label="Acerto por nível de confiança"></div>
+<h3 class="coverage-title">Quanto mais seletivo, maior o acerto</h3>
+<p class="muted">Ordenámos os 121 jogos pela força da previsão e medimos o acerto quando só se aceita uma parte deles. É esta troca, e não uma fórmula infalível, que permite chegar perto dos 100%: jogar menos jogos, mas os mais claros.</p>
+<div class="cal-key coverage-key"><span>Resultado final (1X2)</span><span>Escolha mais segura</span></div>
+<div id="coverage-plot" class="coverage-plot" role="list" aria-label="Acerto por percentagem de jogos aceites" data-testid="coverage-plot"></div>
+<div class="trust-grid">
+  <div class="trust-card" data-testid="trust-safest"><span class="kicker">Escolha mais segura</span><strong id="trust-safe">—</strong><p id="trust-safe-text" class="muted"></p></div>
+  <div class="trust-card elite-card" data-testid="trust-elite"><span class="kicker">Escolhas elite · 90% ou mais</span><strong id="trust-elite">—</strong><p id="trust-elite-text" class="muted"></p></div>
+  <div class="trust-card" data-testid="trust-consensus"><span class="kicker">Consenso de três modelos</span><strong id="trust-consensus">—</strong><p id="trust-consensus-text" class="muted"></p></div>
+</div>
+<p id="trust-note" class="muted"></p>
 </section>
 <section id="calibracao" class="panel calibration" aria-labelledby="cal-title" hidden>
 <h2 id="cal-title">Calibração observada</h2>
@@ -103,8 +120,8 @@
 </main>
 <footer class="wrap footer">
   <span>IANAL · Análise de futebol</span>
-  <a href="https://github.com/PulseBreakPT/IANAL">Projeto no GitHub <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=pt-4#arrow"/></svg></a>
+  <a href="https://github.com/PulseBreakPT/IANAL">Projeto no GitHub <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=pt-5#arrow"/></svg></a>
 </footer>
-<script type="module" src="lab.js?v=pt-4"></script>
+<script type="module" src="lab.js?v=pt-5"></script>
 </body>
 </html>

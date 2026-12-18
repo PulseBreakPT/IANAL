@@ -203,7 +203,7 @@
 
 /* Cartões e probabilidades */
 .game { background:linear-gradient(165deg,#f3f9f4 0,#fff 44%); border-color:#cdded3 }
-.game-top,.game-top .game-date,.game-action,.game-action span,.competition,.reading-title,.distribution {
+.game-top,.game-top .game-date,.game-action,.game-action .go,.competition,.reading-title,.distribution {
   display:flex; align-items:center; justify-content:space-between;
 }
 .game-top { margin:.4rem -.64rem .35rem 0 }
@@ -251,7 +251,7 @@
 .ratio i:nth-child(2) { background:var(--gold) }
 .ratio i:nth-child(3) { background:var(--red) }
 .game-action { margin-top:.1rem; border-top:1px dashed #cddcd2; min-height:3.5rem; gap:.25rem }
-.game-action span { font-size:.84rem; font-weight:600; color:var(--green); gap:.42rem }
+.game-action .go { flex:none; font-size:.84rem; font-weight:600; color:var(--green); gap:.42rem }
 .game-action .icon,.open-match .icon { width:1.05rem; height:1.05rem; transition:transform .25s var(--ease) }
 .verdict,.tag.abstention {
   font-size:.77rem; line-height:1.4; font-weight:600; border-radius:.6rem;
@@ -263,7 +263,7 @@
   .competitions { scroll-padding-inline:.35rem }
   .competitions button { font-size:.8rem; padding-inline:.8rem; gap:.45rem; min-height:44px }
   .rail-foot { gap:.8rem }
-  .game-action span { font-size:.8rem }
+  .game-action .go { font-size:.8rem }
   .team { font-size:.97rem }
   .distribution b { font-size:1.12rem }
   .verdict { font-size:.73rem }

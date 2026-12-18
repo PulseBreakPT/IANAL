@@ -1,6 +1,6 @@
-import {forecasts, labelRow, saveButton} from "../assets/games.js?v=pt-4";
-import {linkRow} from "../assets/fixtures.js?v=pt-4";
-import {gameDay, makeCalendar} from "../assets/calendar.js?v=pt-4";
+import {forecasts, labelRow, saveButton} from "../assets/games.js?v=pt-5";
+import {linkRow} from "../assets/fixtures.js?v=pt-5";
+import {gameDay, makeCalendar} from "../assets/calendar.js?v=pt-5";
 
 const rows = [...document.querySelectorAll(".jornada tbody tr")];
 for (const row of rows) {

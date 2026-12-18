@@ -1,12 +1,12 @@
-import {comparisonURL, country, element, linkGame, teamList} from "./fixtures.js?v=pt-4";
-import {root, leagues, clean, matchesTeam, date, icon, forecasts, gameURL, saved, saveButton} from "./games.js?v=pt-4";
+import {comparisonURL, country, element, linkGame, teamList} from "./fixtures.js?v=pt-5";
+import {root, leagues, clean, matchesTeam, date, icon, forecasts, gameURL, saved, saveButton} from "./games.js?v=pt-5";
 
 const links = [...document.querySelectorAll(".primary a")];
 const pages = [
   ["home","Início","Jogos por liga e comparação"],
-  ["trophy","Liga Portugal","Jornada 15 · Calendário e probabilidades"],
-  ["chart","Projeções","299 jogos em cinco competições"],
-  ["flask","Laboratório","Modelos, calibração e arquivo de jogos"]
+  ["trophy","Liga Portugal","Jornada 15 · Os nove jogos"],
+  ["chart","Todos os jogos","299 jogos, cinco ligas, filtros e confiança"],
+  ["flask","Acerto do modelo","Quanto acertámos em jogos já disputados"]
 ].map(([symbol,title,info],i) => ({
   symbol,title,info,href:links[i].href,current:links[i].hasAttribute("aria-current")
 }));

@@ -1,5 +1,5 @@
 import {drawModels, drawBins} from "./graphs.js";
-import { labelRow } from "../assets/games.js?v=pt-4";
+import { labelRow } from "../assets/games.js?v=pt-5";
 const $ = id => document.getElementById(id);
 const names = {frequencia:"Frequência", elo_davidson:"Elo-Davidson",
   poisson_independente:"Poisson independente", dixon_coles:"Dixon–Coles"};
@@ -99,9 +99,64 @@ function render(data) {
     $("sources").append(li);
   }
   $("status").textContent = `${recent.length} jogos avaliados · Liga Portugal`;
-  document.querySelectorAll("section[hidden]").forEach(s=>s.hidden=false);
+  document.querySelectorAll("section[hidden]:not(#confianca)").forEach(s=>s.hidden=false);
   const target = document.getElementById(location.hash.slice(1));
   if (target?.classList.contains("panel")) target.scrollIntoView({behavior:"instant"});
 }
-fetch("../data/lab-pt.json").then(r=>{if(!r.ok)throw Error();return r.json();}).then(render)
-  .catch(()=>$("status").textContent="Não foi possível carregar o arquivo histórico. Recarrega a página para tentar novamente.");
+const tierNames = {alta:"Confiança alta",media:"Confiança média",baixa:"Confiança baixa"};
+function trust(layer, lab) {
+  const v = layer?.validation;
+  if (layer?.mode !== "derived" || v.lab_root_digest !== lab.root_digest) return;
+  const plot = $("tier-plot");
+  for (const key of ["alta","media","baixa"]) {
+    const t = v.tiers[key];
+    const line = document.createElement("div");
+    line.className = "tier-line "+key;
+    line.setAttribute("role","listitem");
+    line.dataset.testid = "tier-"+key;
+    line.style.cssText = `--est:${t.mean_estimate*100}%;--obs:${t.rate*100}%;--lo:${t.interval_95[0]*100}%;--hi:${t.interval_95[1]*100}%`;
+    line.innerHTML = '<span class="tier-name"><b></b><small></small></span><span class="tier-bars" aria-hidden="true"><i class="est"></i><i class="obs"></i><i class="ci"></i></span><span class="tier-values"><b></b><small></small></span>';
+    line.querySelector(".tier-name b").textContent = tierNames[key];
+    line.querySelector(".tier-name small").textContent = `${t.n} jogos`;
+    line.querySelector(".tier-values b").textContent = pc(t.rate)+" real";
+    line.querySelector(".tier-values small").textContent = pc(t.mean_estimate)+" estimado";
+    plot.append(line);
+  }
+  const curves = v.coverage;
+  curves["1x2"].forEach((one,i) => {
+    const safe = curves.safest[i];
+    const line = document.createElement("div");
+    line.className = "coverage-line";
+    line.setAttribute("role","listitem");
+    line.dataset.testid = "coverage-"+Math.round(one.share*100);
+    line.style.cssText = `--a:${one.rate*100}%;--b:${safe.rate*100}%`;
+    line.innerHTML = '<span class="cov-share"><b></b><small></small></span><span class="cov-bars" aria-hidden="true"><i class="a"></i><i class="b"></i></span><span class="cov-values"><b></b><b></b></span>';
+    line.querySelector(".cov-share b").textContent = one.share === 1 ? "Todos" : "Top "+pc(one.share);
+    line.querySelector(".cov-share small").textContent = `${one.n} jogos`;
+    const [x,y] = line.querySelectorAll(".cov-values b");
+    x.textContent = pc(one.rate);
+    x.title = `1X2: ${one.hits} de ${one.n}`;
+    y.textContent = pc(safe.rate);
+    y.title = `Mais segura: ${safe.hits} de ${safe.n}`;
+    line.setAttribute("aria-label",`${line.querySelector(".cov-share b").textContent} dos jogos: 1X2 ${one.hits} de ${one.n}, escolha mais segura ${safe.hits} de ${safe.n}`);
+    $("coverage-plot").append(line);
+  });
+  const e = v.elite;
+  $("trust-elite").textContent = pc(e.rate);
+  $("trust-elite-text").textContent = `${e.hits} de ${e.n} escolhas com 90% ou mais acertaram. Com tão poucos jogos, o acerto real pode estar entre ${e.interval_95.map(pc).join(" e ")}.`;
+  const s = v.safest, c = v.models.consenso, p = v.models.poisson;
+  $("trust-safe").textContent = pc(s.rate);
+  $("trust-safe-text").textContent = `${s.hits} de ${s.n} escolhas mais seguras acertaram. Estimativa média de ${pc(s.mean_estimate)}. Intervalo de ${s.interval_95.map(pc).join(" a ")}.`;
+  $("trust-consensus").textContent = pc(c.accuracy);
+  $("trust-consensus-text").textContent = `Acerto 1X2 da média de Poisson, Elo-Davidson e Dixon–Coles. Log loss de ${fmt(c.log_loss)}, contra ${fmt(p.log_loss)} do Poisson sozinho.`;
+  $("trust-note").textContent = "Os limiares e os fatores foram escolhidos com este mesmo arquivo de 121 jogos, que também já tinha sido usado noutras experiências. Trata os números como exploratórios até existir uma avaliação prospetiva.";
+  $("confianca").hidden = false;
+}
+Promise.all([
+  fetch("../data/lab-pt.json").then(r=>{if(!r.ok)throw Error();return r.json();}),
+  fetch("../data/inteligencia-299.json").then(r=>r.ok ? r.json() : null).catch(()=>null)
+]).then(([lab,layer])=>{
+  render(lab);
+  trust(layer,lab);
+  if (location.hash === "#confianca") $("confianca").scrollIntoView({behavior:"instant"});
+}).catch(()=>$("status").textContent="Não foi possível carregar o arquivo histórico. Recarrega a página para tentar novamente.");

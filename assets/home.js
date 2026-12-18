@@ -1,7 +1,8 @@
 import "./demo.js";
-import {forecasts, leagues, icon, root} from "./games.js?v=pt-4";
-import {country, gameCard} from "./fixtures.js?v=pt-4";
+import {forecasts, leagues, icon, root} from "./games.js?v=pt-5";
+import {country, gameCard} from "./fixtures.js?v=pt-5";
 import {setupComparison} from "./comparison.js";
+import {setupHighlights} from "./highlights.js?v=pt-5";
 
 const cards = document.getElementById("games");
 const next = document.getElementById("next");
@@ -82,6 +83,7 @@ forecasts().then(({games}) => {
   competitions.hidden = progress.hidden = true;
 });
 
+forecasts().then(setupHighlights).catch(()=>{});
 forecasts().then(({games})=>setupComparison(games)).catch(()=>{
   document.getElementById("pair-status").textContent="Não foi possível carregar a comparação. Atualiza a página para tentar de novo.";
 });

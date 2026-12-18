@@ -20,16 +20,27 @@ export function matchesTeam(game, query) {
 }
 export const date = new Intl.DateTimeFormat("pt-PT",{timeZone:"Europe/Lisbon",dateStyle:"short"});
 export const pct = new Intl.NumberFormat("pt-PT",{style:"percent",maximumFractionDigits:1});
-export const icon = id => `<svg class="icon" aria-hidden="true"><use href="${root}assets/icons.svg?v=pt-4#${id}"/></svg>`;
+export const icon = id => `<svg class="icon" aria-hidden="true"><use href="${root}assets/icons.svg?v=pt-5#${id}"/></svg>`;
 
 let loading;
+export let layer = null;
+// A camada de inteligência é opcional: sem ela, a edição congelada continua a funcionar.
+const intelligence = () => fetch(new URL("data/inteligencia-299.json",root))
+  .then(response => response.ok ? response.json() : null).catch(() => null);
 export function forecasts() {
   if (!loading) {
-    loading = fetch(new URL("data/previsoes-299.json",root)).then(async response => {
+    const edition = fetch(new URL("data/previsoes-299.json",root)).then(async response => {
       if (!response.ok) throw Error("Edição indisponível");
       const data = await response.json();
       if (data.mode !== "prospective" || data.requested !== 299 || data.games.length !== 299) {
         throw Error("Edição inválida");
+      }
+      return data;
+    });
+    loading = Promise.all([edition,intelligence()]).then(([data,extra]) => {
+      if (extra?.mode === "derived" && extra.source_digest === data.digest) {
+        layer = data.intelligence = extra;
+        for (const game of data.games) game.insight = extra.games[game.id];
       }
       return data;
     }).catch(error => { loading = null; throw error; });
