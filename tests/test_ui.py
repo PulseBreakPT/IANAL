@@ -79,7 +79,7 @@ class InterfaceTests(unittest.TestCase):
             self.navigate(page, f"$('{selector}')")
             if page == "laboratorio/":
                 self.js("document.querySelectorAll('details.figures').forEach(e=>e.open=true)")
-            for width in (320, 360, 390, 430, 600, 700, 768, 940, 941, 1024, 1100, 1348, 1366, 1440, 1920):
+            for width in (320, 360, 390, 430, 600, 700, 768, 940, 941, 1024, 1100, 1140, 1199, 1200, 1240, 1280, 1347, 1348, 1366, 1440, 1920):
                 with self.subTest(page=page, width=width):
                     self.size(width)
                     self.wait(f"innerWidth==={width}")

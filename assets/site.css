@@ -327,6 +327,9 @@ dialog::backdrop { -webkit-backdrop-filter:blur(19px); backdrop-filter:blur(19px
 }
 
 /* Ecrãs médios e pequenos */
+@media (min-width:941px) and (max-width:1347px) {
+  .masthead .primary { gap:clamp(.65rem,1.05vw,1.3rem) }
+}
 @media (max-width:1199px) {
   .cta .btn { padding-inline:1.15rem; font-size:.9rem }
   .premiere { gap:2.1rem; grid-template-columns:minmax(0, .85fr) minmax(0, 1fr) }
