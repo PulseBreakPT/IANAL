@@ -1,7 +1,7 @@
 import {leagueCode} from "../../assets/round-coverage.js?v=1";
 import {catalog} from "../../assets/catalog.js?v=2";
 import {leagues, clean, matchesTeam, date, pct, labelRow} from "../../assets/games.js?v=pt-5";
-import {country, linkRow} from "../../assets/fixtures.js?v=pt-9";
+import {country, linkRow} from "../../assets/fixtures.js?v=pt-10";
 import {eliteBadge, marketLabel, whole} from "../../assets/insights.js?v=pt-5";
 import {makeCalendar, gameDay} from "../../assets/calendar.js?v=pt-5";
 
@@ -23,7 +23,7 @@ function show(d) {
       const li=document.createElement("li"), link=document.createElement("a");
       link.href=c.calendar;
       link.textContent=c.name;
-      li.append(link," · "+c.forecasts+" previsões · "+c.status);
+      li.append(country(code,c.name),link," · "+c.forecasts+" previsões · "+c.status);
       official.append(li);
     }
     $("coverage-list").replaceChildren(official);
@@ -55,7 +55,7 @@ function show(d) {
       for (const value of [date.format(new Date(g.kickoff_source_utc)),g.teams.join(" – "),g.competitionLabel ?? leagues[g.league],...p]) {
         tr.insertCell().textContent = value;
       }
-      tr.cells[2].prepend(country(g.league));
+      tr.cells[2].prepend(country(g.league,g.competitionLabel));
       const decision = tr.insertCell();
       const tag = document.createElement("strong");
       tag.className = g.selection ? "tag positive" : "tag abstention";
