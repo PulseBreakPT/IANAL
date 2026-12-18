@@ -34,7 +34,7 @@ LEAGUES = (
     ('it.1', 'Serie A', 'Europe/Rome', None),
     ('de.1', 'Bundesliga', 'Europe/Berlin', 'bl1'),
     ('fr.1', 'Ligue 1', 'Europe/Paris', None),
-    ('nl.1', 'Eredivisie', 'Europe/Amsterdam', None),
+    ('nl.1', 'Eredivisie', 'Europe/Amsterdam', 'ERE'),
     ('en.2', 'Championship', 'Europe/London', None),
     ('br.1', 'Brasileirão', 'America/Sao_Paulo', None),
     ('de.2', '2. Bundesliga', 'Europe/Berlin', 'bl2'),
