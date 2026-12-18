@@ -16,7 +16,7 @@ _URLS = {
     "raw.githubusercontent.com": lambda p: bool(re.fullmatch(
         r"/openfootball/football\.json/(?:master|main|[0-9a-f]{40})/\d{4}(?:-\d{2})?/[a-z\d][a-z\d.\-]*\.json", p)),
     "api.openligadb.de": lambda p: bool(re.fullmatch(
-        r"/getmatchdata/[a-z\d][a-z\d.\-]*/\d{4}", p)),
+        r"/getmatchdata/(?:ERE|[a-z\d][a-z\d.\-]*)/\d{4}", p)),
     "www.openligadb.de": lambda p: p == "/en/license",
     "github.com": lambda p: p == "/openfootball/football.json",
     "www.ligaportugal.pt": lambda p: (

@@ -1,6 +1,6 @@
 # Fontes de futebol do IANAL
 
-A verificação do IANAL corre duas vezes por hora. Nem todas as fontes publicam novidades com essa frequência e não há razão para interrogar vinte fornecedores em cada ronda. As três listas têm funções distintas, não são um ranking de precisão ou uma licença conjunta.
+O publicador do IANAL está agendado para dez arranques por hora, sem garantia de pontualidade pelo GitHub. Nem todas as fontes publicam novidades com essa frequência e não há razão para interrogar vinte fornecedores em cada ronda. As três listas têm funções distintas, não são um ranking de precisão ou uma licença conjunta.
 
 ## Operação: calendários, resultados, onzes e eventos
 
@@ -8,7 +8,7 @@ A verificação do IANAL corre duas vezes por hora. Nem todas as fontes publicam
 |---|----------------|------------------------|
 | 1 | [Football-Data.org](https://www.football-data.org/pricing) · [competições](https://www.football-data.org/coverage) · [termos](https://www.football-data.org/client/register) | Candidato principal para calendários/resultados das grandes ligas e Champions League. Plano gratuito: 12 competições, 10 pedidos/minuto, resultados/horários com atraso. Requer chave e cumprimento dos termos de atribuição e conservação. |
 | 2 | [API-Football](https://www.api-football.com/documentation-v3) · [preços](https://www.api-football.com/pricing) · [termos](https://www.api-football.com/terms) | Onzes, lesões, eventos e estatísticas quando a competição oferece cobertura. Gratuito: 100 pedidos/dia e temporadas limitadas. O acesso à API não concede por si direitos de publicação. |
-| 3 | [OpenLigaDB](https://www.openligadb.de/en/terms-of-use) · [ODbL](https://www.openligadb.de/en/license) | Ativo para Premier League e três escalões alemães. Fonte comunitária sem garantia de disponibilidade; usar o indicador de alteração antes de nova descarga, guardar cache e citar a origem. |
+| 3 | [OpenLigaDB](https://www.openligadb.de/en/terms-of-use) · [ODbL](https://www.openligadb.de/en/license) | Ativo para Premier League, Eredivisie e três escalões alemães (incluindo os identificadores persistentes do fornecedor). Fonte comunitária sem garantia de disponibilidade; usar o indicador de alteração antes de nova descarga, guardar cache e citar a origem. |
 | 4 | [Sportmonks](https://www.sportmonks.com/football-api/plans-pricing/) · [FAQ](https://www.sportmonks.com/faq/) | Candidato comercial para cobertura de grandes ligas e enriquecimento com dados por jogo; [xG](https://www.sportmonks.com/football-api/xg-data/) depende do pacote. A opção gratuita oferece ligas da Dinamarca e Escócia, não serve como base para todas as prioridades. |
 | 5 | [Sportradar Soccer](https://developer.sportradar.com/soccer/reference/soccer-overview) · [frequência](https://developer.sportradar.com/soccer/docs/soccer-ig-update-frequencies) | Fonte comercial de grande cobertura, com frequência documentada por endpoint. Verificar níveis de cobertura e termos antes de integrar. |
 | 6 | [Stats Perform / Opta](https://developers.statsperform.com/what-is-stats-perform) | Fonte empresarial para eventos, xG e outras estatísticas avançadas; confirmar pacote, acesso e direitos. |
