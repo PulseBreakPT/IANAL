@@ -1,0 +1,14 @@
+.rolling-days { display: flex; flex-wrap: wrap; gap: .6rem; margin-block: 1.15rem; }
+.rolling-days[hidden], .rolling-alert[hidden] { display: none; }
+.rolling-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: .8rem; }
+.rolling-game { border: 1px solid #dfe3d9; border-radius: .75rem; background: #fff; padding: 1rem; min-width: 0; overflow-wrap: anywhere; }
+.rolling-game h3 { margin: .35rem 0 .65rem; }
+.rolling-game p { margin: .55rem 0; }
+.rolling-game small { font-size: .82rem; }
+.rolling-market { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; margin: .65rem 0; }
+.rolling-market div { text-align: center; padding: .5rem .3rem; background: #f2f5ee; border-radius: .4rem; }
+.rolling-market dt { font-size: .78rem; }
+.rolling-market dd { margin: .15rem 0 0; font-weight: 700; }
+.rolling-alert { border: 1px solid #ce8b40; padding: .75rem; border-radius: .5rem; background: #fff4e4; color: #543207; }
+.rolling-details { margin-top: .75rem; }
+.rolling-details summary { cursor: pointer; font-weight: 650; }

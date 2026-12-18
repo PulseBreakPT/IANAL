@@ -1,0 +1,72 @@
+name: IANAL · Próximos quatro dias
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+concurrency:
+  group: ianal-rolling-production
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'PulseBreakPT/IANAL' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout trusted model
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          path: source
+          persist-credentials: false
+      - name: Restore publication ledger
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ianal-previsoes
+          path: feed
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.12'
+      - name: Generate and validate forecast snapshot
+        working-directory: source
+        shell: bash
+        run: |
+          python -m intelligence.rolling \
+            --output "$RUNNER_TEMP/rolling.json" \
+            --ledger "$RUNNER_TEMP/ledger.json" \
+            --previous-ledger "$GITHUB_WORKSPACE/feed/ledger.json"
+          python - "$RUNNER_TEMP" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          output = Path(sys.argv[1])
+          rolling = json.loads((output / 'rolling.json').read_bytes())
+          json.loads((output / 'ledger.json').read_bytes())
+          if rolling.get('version') != 1 or len(rolling.get('days', [])) != 4:
+              raise SystemExit('Invalid forecast edition')
+          if any(not isinstance(day.get('games'), list) or len(day['games']) > 50 for day in rolling['days']):
+              raise SystemExit('Invalid forecast edition game count')
+          PY
+      - name: Publish only to the feed branch
+        working-directory: feed
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp -- "$RUNNER_TEMP/rolling.json" rolling.json
+          cp -- "$RUNNER_TEMP/ledger.json" ledger.json
+          git add -- rolling.json ledger.json
+          if git diff --cached --quiet --; then exit 0; fi
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m 'Atualizar previsões dos próximos quatro dias'
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w 0)
+          echo "::add-mask::$auth"
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader \
+            GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" \
+            git push origin HEAD:refs/heads/ianal-previsoes

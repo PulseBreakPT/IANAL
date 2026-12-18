@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fafbf7">
+  <meta name="description" content="Calendário e probabilidades pré-jogo para hoje e para os próximos três dias, em hora de Lisboa.">
+  <title>IANAL · Calendário de quatro dias</title>
+  <link rel="icon" href="../../assets/bola.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/site.css?v=pt-5">
+  <link rel="stylesheet" href="../../assets/football.css?v=pt-5">
+  <link rel="stylesheet" href="../../assets/edition.css?v=pt-5">
+  <link rel="stylesheet" href="../../assets/intelligence.css?v=pt-5">
+  <link rel="stylesheet" href="rolling.css">
+  <script type="module" src="../../assets/site.js?v=pt-5"></script>
+  <script type="module" src="rolling.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Saltar para o calendário</a>
+<header class="header">
+  <div class="masthead wrap">
+    <a class="brand" href="../../" aria-label="IANAL, início"><img src="../../assets/bola.svg" width="49" height="42" alt=""><b>IA<span>NAL</span></b></a>
+    <nav class="primary" aria-label="Navegação principal">
+      <a href="../../">Início</a>
+      <a href="../">Liga Portugal</a>
+      <a href="../299/">Todos os jogos</a>
+      <a href="../../laboratorio/">Acerto do modelo</a>
+    </nav>
+    <div class="actions"></div>
+  </div>
+</header>
+<main id="main" class="wrap rolling" tabindex="-1">
+  <section class="premiere inside" aria-labelledby="headline">
+    <img class="poster" src="../../assets/jornada.webp" width="1122" height="465" alt="" fetchpriority="high">
+    <div class="copy">
+      <p class="eyebrow">IANAL · Futebol pré-jogo</p>
+      <h1 id="headline"><em>Hoje e</em> <strong>próximos 3 dias<span>.</span></strong></h1>
+      <p class="lead">Até 50 jogos por dia, em quatro datas consecutivas, em hora de Lisboa. Probabilidades, resultados e fontes, sem recomendações de aposta.</p>
+    </div>
+  </section>
+  <section class="panel" aria-labelledby="matchdays">
+    <h2 id="matchdays">Calendário</h2>
+    <p id="feed-status" class="muted" role="status">A carregar a edição mais recente…</p>
+    <p id="feed-stale" class="rolling-alert" hidden></p>
+    <div id="day-selector" class="rolling-days" role="group" aria-label="Dia dos jogos" hidden>
+      <button id="today" class="btn" type="button" aria-pressed="true">Hoje</button>
+      <button id="tomorrow" class="btn outline" type="button" aria-pressed="false">Amanhã</button>
+      <button id="day-2" class="btn outline" type="button" aria-pressed="false">Daqui a 2 dias</button>
+      <button id="day-3" class="btn outline" type="button" aria-pressed="false">Daqui a 3 dias</button>
+    </div>
+    <p id="day-count" class="muted" role="status"></p>
+    <div id="game-list" class="rolling-list"></div>
+    <noscript><p>Ativa o JavaScript para consultar a edição mais recente.</p></noscript>
+  </section>
+  <section class="panel prose" aria-labelledby="proof">
+    <h2 id="proof">Registo e fontes</h2>
+    <p>As probabilidades são estimativas pré-jogo não calibradas para este painel. Não representam uma taxa de acerto nem garantem resultados. Se não houver dados suficientes, não é apresentada uma previsão.</p>
+    <p id="scorecard">Ainda não foi carregado um balanço de resultados.</p>
+    <ul id="sources"></ul>
+    <p><a href="../299/">Consultar o arquivo dos 299 jogos</a> · <a href="https://github.com/PulseBreakPT/IANAL/blob/main/docs/fontes-futebol.md">Ver as 20 fontes avaliadas</a></p>
+  </section>
+</main>
+<footer class="wrap footer">
+  <span>IANAL · Análise de futebol</span>
+  <a href="https://github.com/PulseBreakPT/IANAL">Projeto no GitHub</a>
+</footer>
+</body>
+</html>
