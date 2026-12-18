@@ -1,4 +1,4 @@
-import {icon} from "./games.js?v=pt-3";
+import {icon} from "./games.js?v=pt-4";
 
 const format = options => new Intl.DateTimeFormat("pt-PT",{timeZone:"Europe/Lisbon", ...options});
 const dayLabel = format({weekday:"short"});

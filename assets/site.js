@@ -1,9 +1,9 @@
-import {linkGame} from "./fixtures.js";
-import {root, leagues, clean, matchesTeam, date, icon, forecasts, gameURL, saved, saveButton} from "./games.js?v=pt-3";
+import {comparisonURL, country, element, linkGame, teamList} from "./fixtures.js?v=pt-4";
+import {root, leagues, clean, matchesTeam, date, icon, forecasts, gameURL, saved, saveButton} from "./games.js?v=pt-4";
 
 const links = [...document.querySelectorAll(".primary a")];
 const pages = [
-  ["home","Início","Jogos em destaque e demonstração"],
+  ["home","Início","Jogos por liga e comparação"],
   ["trophy","Liga Portugal","Jornada 15 · Calendário e probabilidades"],
   ["chart","Projeções","299 jogos em cinco competições"],
   ["flask","Laboratório","Modelos, calibração e arquivo de jogos"]
@@ -28,11 +28,15 @@ document.body.insertAdjacentHTML("beforeend",`
   <div id="storage-status" role="status"></div>
   <dialog id="directory" aria-labelledby="dialog-title">
     <div class="directory-inner">
-      <div class="section-title"><h2 id="dialog-title"></h2>
+      <div class="directory-bar">
+      <h2 id="dialog-title"></h2>
+      <div class="actions">${search}${hearts}</div>
       <button autofocus class="round" type="button" aria-label="Fechar" id="close">${icon("close")}</button></div>
       <div class="lookup">${icon("search")}<input type="search" aria-label="Pesquisar equipas e páginas" placeholder="Equipa ou página" autocomplete="off"></div>
+      <div class="search-leagues" role="group" aria-label="Filtrar jogos"></div>
       <p class="muted" id="hint" role="status"></p>
       <div id="hits"></div>
+      <button class="btn outline" type="button" id="more-hits" hidden>Mostrar mais jogos</button>
     </div>
   </dialog>`);
 document.documentElement.classList.add("ready");
@@ -42,75 +46,184 @@ const input = directory.querySelector("input");
 const hits = document.getElementById("hits");
 const hint = document.getElementById("hint");
 const close = document.getElementById("close");
-const views = {menu:"Menu",search:"Pesquisa",saved:"Jogos guardados"};
+const more = document.getElementById("more-hits");
+const filters = directory.querySelector(".search-leagues");
+const views = {menu:"Menu",search:"Pesquisa",saved:"Guardados",choose:"Trocar jogo"};
 const extra = [
-  {title:"Demonstração",info:"Comparar o modelo e o mercado com dados fictícios",symbol:"field",href:pages[0].href+"#painel"},
-  {title:"Arquivo",info:"Pesquisar resultados históricos",symbol:"calendar",href:pages[3].href+"#arquivo"}
+  {title:"Comparar jogos",info:"Dois jogos, cinco probabilidades",symbol:"compare",href:comparisonURL()},
+  {title:"Arquivo",info:"Pesquisar resultados históricos",symbol:"calendar",href:pages[3].href+"#arquivo"},
+  {title:"Demonstração",info:"Modelo e mercado com dados fictícios",symbol:"field",href:pages[0].href+"#painel"}
 ];
-let view, origin, games, loadError;
-function item({title,info,symbol,href},game,group) {
-  const line = document.createElement("div");
-  line.className = "hit";
-  const link = document.createElement("a");
+const batch = 15;
+let view, origin, games, loadError, picker, league, limit;
+
+function item({title,info,symbol,href,current},art) {
+  const line = element("div","hit");
+  const link = element("a","");
   link.href = href;
-  link.innerHTML = icon(symbol) + "<span><strong></strong><small></small></span>" + icon("arrow");
-  link.querySelector("strong").textContent = title;
-  link.querySelector("small").textContent = info;
+  const label = element("span","");
+  label.append(element("strong","",title),element("small","",info));
+  if (current) link.setAttribute("aria-current","page");
+  if (art) {
+    const cover = element("img","menu-art");
+    cover.alt = "";
+    cover.src = new URL("assets/"+art+".webp",root);
+    link.append(cover);
+  } else link.innerHTML = icon(symbol);
+  link.append(label);
+  link.insertAdjacentHTML("beforeend",icon("next"));
   line.append(link);
-  if (game) {
+  return line;
+}
+
+function result(game,group) {
+  const label = game.teams.join(" × ");
+  const info = leagues[game.league]+" · "+date.format(new Date(game.kickoff_source_utc));
+  const line = element("div","hit fixture-hit");
+  const link = element(picker ? "button":"a","hit-game");
+  link.setAttribute("aria-label",label+" · "+info);
+  const meta = element("small","");
+  meta.append(country(game.league),info);
+  link.append(teamList(game),meta);
+  link.insertAdjacentHTML("beforeend",icon("next"));
+  line.append(link);
+  if (picker) {
+    link.type = "button";
+    link.onclick = () => {
+      const choose = picker.select;
+      directory.close();
+      choose(game);
+    };
+  } else {
+    link.href = gameURL(game);
     linkGame(link,game,group);
-    line.append(saveButton(game.id,title));
+    line.append(saveButton(game.id,label));
   }
   return line;
+}
+
+function menuContent() {
+  const nav = element("nav","menu-pages");
+  nav.setAttribute("aria-label","Páginas");
+  const images = ["estadio","jornada","ligas","laboratorio"];
+  pages.forEach((page,i)=>nav.append(item(page,images[i])));
+  const tools = element("div","menu-tools");
+  tools.append(element("h3","","Acesso rápido"),...extra.map(page=>item(page)));
+  hits.replaceChildren(nav,tools);
+}
+function filterButtons() {
+  filters.replaceChildren();
+  filters.hidden = !["search","choose"].includes(view);
+  if (filters.hidden) return;
+  const options = [["","Tudo"],...Object.entries(leagues)];
+  if (picker && saved.size) options.splice(1,0,["saved","Guardados"]);
+  for (const [value,name] of options) {
+    const button = element("button","");
+    button.type = "button";
+    button.dataset.filter = value;
+    button.setAttribute("aria-pressed",String(value===league));
+    if (value==="saved") button.innerHTML = icon("heart");
+    else if (value) button.append(country(value));
+    button.append(name);
+    button.onclick = () => {
+      league = value;
+      limit = batch;
+      for (const b of filters.children) b.setAttribute("aria-pressed",String(b===button));
+      button.scrollIntoView({block:"nearest",inline:"nearest"});
+      draw();
+    };
+    filters.append(button);
+  }
+  filters.scrollLeft = 0;
 }
 function draw() {
   const q = clean(input.value);
   const showingSaved = view === "saved";
-  const list = showingSaved ? [] : [...pages,...extra].filter(page => clean(page.title+" "+page.info).includes(q));
-  const results = (games || []).filter(g => showingSaved ? saved.has(g.id) :
-    q && (matchesTeam(g,q) || clean(leagues[g.league]).includes(q)));
+  hint.textContent = "";
+  more.hidden = true;
+  if (view === "menu") return menuContent();
+  const browse = !showingSaved && !picker && !league;
+  const list = browse ? [...pages,...extra].filter(page=>clean(page.title+" "+page.info).includes(q)) : [];
+  const results = browse && !q ? [] : (games || []).filter(g => {
+    if (showingSaved) return saved.has(g.id);
+    if (picker?.exclude === g) return false;
+    if (league==="saved" ? !saved.has(g.id) : league && league!==g.league) return false;
+    return !q || matchesTeam(g,q) || clean(leagues[g.league]).includes(q);
+  });
   const content = document.createDocumentFragment();
   for (const page of list) content.append(item(page));
-  for (const g of results) {
-    content.append(item({title:g.teams.join(" × "),info:leagues[g.league]+" · "+date.format(new Date(g.kickoff_source_utc)),
-      symbol:"field",href:gameURL(g)},g,results));
+  if (showingSaved && results.length>=2) {
+    const action = element("a","duel-saved","Comparar guardados");
+    action.href = comparisonURL(results[0],results[1]);
+    action.insertAdjacentHTML("afterbegin",icon("compare"));
+    action.insertAdjacentHTML("beforeend",icon("arrow"));
+    content.append(action);
   }
+  for (const g of results.slice(0,limit)) content.append(result(g,results));
   hits.replaceChildren(content);
-  if (view === "menu") hint.textContent = "";
-  else if (!q && !showingSaved) hint.textContent = "Pesquisa nas cinco competições ou abre uma secção.";
-  else if (loadError) hint.textContent = "Não foi possível carregar os jogos. Fecha e volta a abrir para tentar de novo.";
+  more.hidden = results.length<=limit;
+  if (loadError) hint.textContent = "Não foi possível carregar os jogos. Fecha e volta a abrir para tentar de novo.";
+  else if (browse && !q) hint.textContent = "Procura por equipa, sigla ou competição.";
   else if (!games) hint.textContent = "A carregar jogos…";
   else if (showingSaved) {
-    hint.textContent = results.length ? "Guardados neste dispositivo." : "Toca no coração junto a um jogo para o guardar aqui.";
-    if (!results.length) hits.append(item(pages[2]));
-  } else if (results.length) hint.textContent = results.length === 1 ? "1 jogo encontrado." : results.length+" jogos encontrados.";
-  else hint.textContent = list.length ? "" : "Sem resultados. Experimenta outra equipa ou competição.";
+    if (results.length) hint.textContent = results.length+(results.length===1 ? " jogo guardado":" jogos guardados")+" neste dispositivo.";
+    else {
+      const empty = element("div","empty-saved");
+      empty.innerHTML = icon("heart");
+      empty.append(element("h3","","Ainda não guardaste jogos"),element("p","muted","Toca no coração junto a um jogo para o encontrares aqui."));
+      const open = element("a","btn","Ver calendário");
+      open.href = pages[2].href+"#panel";
+      open.insertAdjacentHTML("beforeend",icon("arrow"));
+      empty.append(open);
+      hits.append(empty);
+    }
+  } else if (results.length) {
+    const count = results.length;
+    hint.textContent = (count>limit ? limit+" de " : "")+count+(count===1 ? " jogo encontrado." : " jogos encontrados.");
+  } else hint.textContent = list.length ? "" : "Sem resultados. Experimenta outra equipa ou competição.";
 }
-function openDirectory(name,trigger) {
+
+function openDirectory(name,trigger,selection=null) {
   if (!directory.open) origin = trigger;
+  picker = selection;
   view = name;
+  limit = batch;
+  league = "";
   input.value = "";
-  input.parentElement.hidden = name !== "search";
-  document.getElementById("dialog-title").textContent = views[name];
+  directory.dataset.mode = name;
+  input.parentElement.hidden = name!=="search" && !picker;
+  input.placeholder = picker ? "Equipa ou sigla" : "Equipa, sigla ou página";
+  input.setAttribute("aria-label",picker ? "Pesquisar jogos" : "Pesquisar equipas e páginas");
+  document.getElementById("dialog-title").textContent = picker ? "Trocar "+picker.label.toLowerCase() : views[name];
   loadError = false;
+  filterButtons();
   draw();
   if (!directory.open) directory.showModal();
   directory.scrollTop = 0;
   (name === "search" ? input : close).focus();
   if (name !== "menu" && !games) forecasts().then(d => {
     games = d.games;
-    if (directory.open && (input.value || view === "saved")) draw();
+    if (directory.open) draw();
   }).catch(() => {loadError = true; if (directory.open) draw();});
+}
+export function openPicker(trigger,label,exclude,select) {
+  openDirectory("choose",trigger,{label,exclude,select});
 }
 window.addEventListener("ianal:saved",() => {
   if (!directory.open || view !== "saved") return;
   const index = [...hits.querySelectorAll(".save")].indexOf(document.activeElement);
   draw();
-  (hits.querySelectorAll(".save")[Math.max(0,index)] || hits.querySelector("a") || close).focus();
+  if (index>=0) (hits.querySelectorAll(".save")[Math.max(0,index)] || hits.querySelector("a") || close).focus();
 });
-input.addEventListener("input",draw);
+more.addEventListener("click",()=>{
+  const start = limit;
+  limit+=batch;
+  draw();
+  hits.querySelectorAll(".hit-game")[start]?.focus();
+});
+input.addEventListener("input",()=>{limit=batch; draw();});
 input.addEventListener("keydown",event => {
-  if (event.key === "Enter" && !event.isComposing && input.value.trim()) hits.querySelector("a")?.click();
+  if (event.key === "Enter" && !event.isComposing && input.value.trim()) hits.querySelector("a,.hit-game")?.click();
 });
 for (const button of document.querySelectorAll("[data-view]")) {
   button.addEventListener("click",() => openDirectory(button.dataset.view,button));
@@ -119,14 +232,33 @@ close.addEventListener("click",() => directory.close());
 directory.addEventListener("click",event => {
   if (!event.defaultPrevented && (event.target === directory || event.target.closest("a"))) directory.close();
 });
-directory.addEventListener("close",() => {origin?.focus({preventScroll:true});});
+directory.addEventListener("close",() => {
+  if (directory.open) return;
+  picker = null;
+  if (origin?.isConnected) origin.focus({preventScroll:true});
+});
 document.addEventListener("keydown",event => {
   if (event.isComposing || event.altKey || document.querySelector(".match-sheet[open]") || event.target.matches("input,select,textarea,[contenteditable]")) return;
   if (event.key === "/" || ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k")) {
     event.preventDefault();
-    openDirectory("search",document.activeElement === document.body ? document.querySelector("[data-view=search]") : document.activeElement);
+    if (picker && directory.open) input.focus();
+    else openDirectory("search",document.activeElement === document.body ? document.querySelector("[data-view=search]") : document.activeElement);
   }
 });
+
+const footer = document.querySelector(".footer");
+const shortcuts = element("nav","footer-links");
+shortcuts.setAttribute("aria-label","Rodapé");
+for (const item of [pages[1],pages[2],extra[0],pages[3],extra[1]]) {
+  const link = element("a","",item.title);
+  link.href = item.href;
+  shortcuts.append(link);
+}
+const signature = document.querySelector(".masthead .brand").cloneNode(true);
+signature.removeAttribute("aria-label");
+signature.setAttribute("aria-label","Voltar ao início do IANAL");
+footer.prepend(signature,shortcuts);
+
 const topLink = document.querySelector(".back-top");
 function scrollState() { topLink.hidden = window.scrollY < window.innerHeight; }
 window.addEventListener("scroll",scrollState,{passive:true});

@@ -1,6 +1,7 @@
 import "./demo.js";
-import {forecasts, leagues, icon, root} from "./games.js?v=pt-3";
-import {country, gameCard} from "./fixtures.js";
+import {forecasts, leagues, icon, root} from "./games.js?v=pt-4";
+import {country, gameCard} from "./fixtures.js?v=pt-4";
+import {setupComparison} from "./comparison.js";
 
 const cards = document.getElementById("games");
 const next = document.getElementById("next");
@@ -8,13 +9,25 @@ const prev = document.getElementById("prev");
 const competitions = document.getElementById("competitions");
 const all = document.getElementById("all-matches");
 const progress = document.getElementById("progress");
+const layouts = document.querySelector(".layout-options");
 
 function updateButtons() {
+  if (cards.classList.contains("schedule")) return;
   prev.disabled = cards.scrollLeft < 2;
   const max = cards.scrollWidth - cards.clientWidth;
   next.disabled = cards.scrollLeft >= max - 2;
   progress.style.setProperty("--size",cards.clientWidth / cards.scrollWidth * 100 + "%");
   progress.style.setProperty("--position",cards.scrollLeft / cards.scrollWidth * 100 + "%");
+}
+function chooseLayout(list) {
+  cards.classList.toggle("schedule",list);
+  cards.tabIndex = list ? -1 : 0;
+  for (const button of layouts.children) {
+    button.setAttribute("aria-pressed",String((button.dataset.layout==="list")===list));
+  }
+  prev.hidden = next.hidden = progress.hidden = list;
+  cards.scrollTo({left:0,behavior:"instant"});
+  updateButtons();
 }
 function slide(direction) {
   if (cards.children.length<2) return;
@@ -32,13 +45,15 @@ function changeLeague(league,group) {
   const items = group.slice(0,count).map(g=>gameCard(g,group));
   cards.replaceChildren(...items);
   cards.scrollTo({left:0,behavior:"instant"});
-  const text = portugal ? "Jornada 15 · Hora de Lisboa" : "Primeiros "+count+" jogos · Calendário provisório";
+  const text = portugal ? "Jornada 15 · Hora de Lisboa" : "Primeiros "+count+" de "+group.length+" jogos · Calendário provisório";
   document.getElementById("lineup-info").textContent = text+" · Edição de 17/12/2026";
   cards.setAttribute("aria-label",leagues[league]+" · "+text);
   updateButtons();
 }
 
 forecasts().then(({games}) => {
+  layouts.hidden = false;
+  for (const button of layouts.children) button.onclick=()=>chooseLayout(button.dataset.layout==="list");
   for (const [league,label] of Object.entries(leagues)) {
     const group = games.filter(g=>g.league===league);
     if (!group.length) continue;
@@ -65,4 +80,8 @@ forecasts().then(({games}) => {
 }).catch(() => {
   cards.replaceChildren(Object.assign(document.createElement("a"),{href:"./previsoes/",textContent:"Abrir a jornada em formato de tabela"}));
   competitions.hidden = progress.hidden = true;
+});
+
+forecasts().then(({games})=>setupComparison(games)).catch(()=>{
+  document.getElementById("pair-status").textContent="Não foi possível carregar a comparação. Atualiza a página para tentar de novo.";
 });

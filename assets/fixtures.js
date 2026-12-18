@@ -1,5 +1,5 @@
 import {teams} from "./clubs.js";
-import {root, forecasts, gameURL, leagues, pct, icon, saveButton} from "./games.js?v=pt-3";
+import {root, forecasts, gameURL, leagues, pct, icon, saveButton} from "./games.js?v=pt-4";
 
 const lisbon = options => new Intl.DateTimeFormat("pt-PT",{timeZone:"Europe/Lisbon", ...options});
 const day = lisbon({day:"numeric",month:"long"});
@@ -7,9 +7,9 @@ const kickoff = lisbon({hour:"2-digit",minute:"2-digit"});
 const weekday = lisbon({weekday:"short"});
 const outcomes = ["casa","empate","fora"];
 const labels = ["Casa","Empate","Fora"];
-const milli = value => pct.format(value/1000);
+export const milli = value => pct.format(value/1000);
 
-function element(type, className, text) {
+export function element(type, className, text) {
   const node = document.createElement(type);
   node.className = className;
   if (text !== undefined) node.textContent = text;
@@ -22,7 +22,7 @@ export function country(league) {
   return flag;
 }
 
-function team(name) {
+function team(name,full) {
   const initials = name.replace(/\b(FC|AFC|SC|VfL|SV|TSG|CF|AC|CD|FSV|1)\b\.?/gi,"")
     .trim().split(/[\s-]+/).filter(Boolean);
   const monogram = initials.length > 1 ? initials.map(word => word[0]).join("") : initials[0] || name;
@@ -30,9 +30,22 @@ function team(name) {
   const side = element("span","team");
   const mark = element("span","shield "+tone,code);
   mark.setAttribute("aria-hidden","true");
-  side.append(mark,element("strong","",label));
+  side.append(mark,element("strong","",full || label));
   side.title = name;
   return side;
+}
+export function teamList(game,fullNames=[]) {
+  const duo = element("span","team-list");
+  game.teams.forEach((name,index)=>duo.append(team(name,fullNames[index])));
+  return duo;
+}
+
+export function comparisonURL(first,second) {
+  const url = new URL("./",root);
+  if (first) url.searchParams.set("jogoA",first.id);
+  if (second) url.searchParams.set("jogoB",second.id);
+  url.hash = "comparar";
+  return url.href;
 }
 function pair(game) {
   const wrap = element("div","teams");
@@ -73,16 +86,22 @@ export function gameCard(game, group) {
   const when = new Date(game.kickoff_source_utc);
   const meta = element("span","game-date");
   meta.innerHTML = icon("calendar");
-  meta.append(weekday.format(when).replace(".","")+" · "+day.format(when));
+  const name = weekday.format(when).replace(".","");
+  meta.append(name[0].toLocaleUpperCase("pt-PT")+name.slice(1)+" · "+day.format(when));
+  if (game.league==="pt.1") meta.append(element("time","list-time",kickoff.format(when)));
   top.append(meta,saveButton(game.id,game.teams.join(" × ")));
   const link = element("a","game-link");
   link.href = gameURL(game);
   link.setAttribute("aria-label",game.teams.join(" × ")+" · Abrir análise");
+  const description = "odds-"+game.id.replace("/","-");
+  link.setAttribute("aria-describedby",description);
   const foot = element("div","game-action");
   const open = element("span","","Análise");
   open.insertAdjacentHTML("beforeend",icon("arrow"));
   foot.append(decision(game),open);
-  link.append(pair(game),probabilities(game),foot);
+  const plot = probabilities(game);
+  plot.id = description;
+  link.append(pair(game),plot,foot);
   linkGame(link,game,group);
   card.append(top,link);
   return card;
@@ -90,7 +109,9 @@ export function gameCard(game, group) {
 
 export function linkRow(row, game, group) {
   const name = row.cells[1];
-  const trigger = element("a","open-match",name.textContent);
+  const trigger = element("a","open-match");
+  trigger.setAttribute("aria-label",name.textContent);
+  trigger.append(teamList(game,name.textContent.split(" – ")));
   trigger.href = gameURL(game);
   trigger.insertAdjacentHTML("beforeend",icon("next"));
   linkGame(trigger,game,group);
@@ -188,6 +209,7 @@ function openGame(game,group,opener) {
   dialog.innerHTML = `
     <div class="sheet-top">
       <span class="competition"></span>
+      <a class="round compare-link" title="Comparar este jogo" aria-label="Comparar este jogo">${icon("compare")}<span>Comparar</span></a>
       <button class="round dismiss" type="button" aria-label="Fechar ficha" autofocus>${icon("close")}</button>
     </div>
     <div class="sheet-body">
@@ -244,6 +266,7 @@ function openGame(game,group,opener) {
     prev.disabled = index === 0;
     next.disabled = index === group.length-1;
     find(".text-link").href = gameURL(current);
+    find(".compare-link").href = comparisonURL(current);
     find(".sheet-bottom").classList.toggle("single",group.length === 1);
   }
   function move(delta) {
@@ -266,6 +289,7 @@ function openGame(game,group,opener) {
     document.querySelector("#directory[open]")?.close();
   }
   find(".text-link").addEventListener("click",leave);
+  find(".compare-link").addEventListener("click",leave);
   dialog.addEventListener("click",event => { if (event.target === dialog) dialog.close(); });
   dialog.addEventListener("close",()=>{
     dialog.remove();
