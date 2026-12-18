@@ -5,3 +5,9 @@ __pycache__/
 local-data/
 local-reports/
 frontend/node_modules/
+.env.*
+*.env
+credentials.json
+*.pem
+*.key
+.credentials
