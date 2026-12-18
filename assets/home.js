@@ -1,7 +1,7 @@
 import "./demo.js";
 import {forecasts, leagues, icon, root} from "./games.js?v=pt-5";
 import {country, gameCard} from "./fixtures.js?v=pt-5";
-import {setupComparison} from "./comparison.js";
+import {setupComparison} from "./comparison.js?v=pt-6";
 import {setupHighlights} from "./highlights.js?v=pt-5";
 
 const cards = document.getElementById("games");

@@ -1,14 +1,64 @@
-.rolling-days { display: flex; flex-wrap: wrap; gap: .6rem; margin-block: 1.15rem; }
+.rolling-days.days {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .55rem;
+  overflow: visible;
+}
 .rolling-days[hidden], .rolling-alert[hidden] { display: none; }
-.rolling-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: .8rem; }
-.rolling-game { border: 1px solid #dfe3d9; border-radius: .75rem; background: #fff; padding: 1rem; min-width: 0; overflow-wrap: anywhere; }
-.rolling-game h3 { margin: .35rem 0 .65rem; }
-.rolling-game p { margin: .55rem 0; }
+.rolling-days.days button {
+  min-width: 0;
+  padding: .5rem;
+  font-size: clamp(.78rem, 1.25vw, .95rem);
+  font-weight: 650;
+}
+.rolling-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  align-items: start;
+  gap: var(--gap);
+}
+.rolling-game {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: clamp(1rem, 1.7vw, 1.45rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: linear-gradient(165deg, #f3f9f4, #fff 44%);
+  box-shadow: var(--shadow);
+}
+.rolling-game h3 {
+  margin: .35rem 0 .65rem;
+  color: var(--forest);
+  font-size: clamp(1.16rem, 1.65vw, 1.45rem);
+  line-height: 1.28;
+}
+.rolling .rolling-game p { margin: .55rem 0; }
 .rolling-game small { font-size: .82rem; }
-.rolling-market { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; margin: .65rem 0; }
-.rolling-market div { text-align: center; padding: .5rem .3rem; background: #f2f5ee; border-radius: .4rem; }
-.rolling-market dt { font-size: .78rem; }
-.rolling-market dd { margin: .15rem 0 0; font-weight: 700; }
-.rolling-alert { border: 1px solid #ce8b40; padding: .75rem; border-radius: .5rem; background: #fff4e4; color: #543207; }
+.rolling-market {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .4rem;
+  margin: .8rem 0;
+}
+.rolling-market div {
+  padding: .6rem .25rem;
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  background: #fff;
+  text-align: center;
+}
+.rolling-market dt { color: var(--muted); font-size: .78rem; }
+.rolling-market dd { margin: .15rem 0 0; color: var(--forest); font-weight: 700; }
+.rolling-alert {
+  padding: .75rem;
+  border: 1px solid #ce8b40;
+  border-radius: .75rem;
+  background: #fff5dc;
+  color: #543207;
+}
 .rolling-details { margin-top: .75rem; }
-.rolling-details summary { cursor: pointer; font-weight: 650; }
+.rolling-details summary { cursor: pointer; }
+@media (max-width: 599px) {
+  .rolling-days.days { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rolling-days.days button { min-height: 48px; }
+}
