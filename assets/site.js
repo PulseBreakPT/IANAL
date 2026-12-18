@@ -1,15 +1,19 @@
 import {comparisonURL, country, element, linkGame, teamList} from "./fixtures.js?v=pt-5";
 import {root, leagues, clean, matchesTeam, date, icon, forecasts, gameURL, saved, saveButton} from "./games.js?v=pt-5";
 
-const links = [...document.querySelectorAll(".primary a")];
+const route = pathname => pathname.replace(/index[.]html$/, "").replace(/\/+$/, "");
+const currentPath = route(window.location.pathname);
 const pages = [
-  ["home","Início","Jogos por liga e comparação"],
-  ["trophy","Liga Portugal","Jornada 15 · Os nove jogos"],
-  ["chart","Todos os jogos","299 jogos, cinco ligas, filtros e confiança"],
-  ["flask","Acerto do modelo","Quanto acertámos em jogos já disputados"]
-].map(([symbol,title,info],i) => ({
-  symbol,title,info,href:links[i].href,current:links[i].hasAttribute("aria-current")
-}));
+  ["home", "home", "Início", "Jogos por liga e comparação", "", "estadio"],
+  ["next", "calendar", "Próximos jogos", "Hoje, amanhã e os dois dias seguintes", "previsoes/hoje/", "jornada"],
+  ["portugal", "trophy", "Liga Portugal", "Jornada 15 · Os nove jogos", "previsoes/", "jornada"],
+  ["archive", "chart", "Todos os jogos", "299 jogos, cinco ligas, filtros e confiança", "previsoes/299/", "ligas"],
+  ["lab", "flask", "Acerto do modelo", "Quanto acertámos em jogos já disputados", "laboratorio/", "laboratorio"]
+].map(([key,symbol,title,info,path,art]) => {
+  const url = new URL(path, root);
+  return {key,symbol,title,info,art,href:url.href,current:route(url.pathname) === currentPath};
+});
+const page = Object.fromEntries(pages.map(item => [item.key, item]));
 const navLink = ({symbol,title,href,current}) =>
   `<a href="${href}" aria-label="${title}" ${current ? 'aria-current="page"' : ''}>${icon(symbol)}<span>${title}</span></a>`;
 const action = (view, symbol, label, title) =>
@@ -22,7 +26,7 @@ document.querySelector(".actions").innerHTML = search + hearts + menu;
 document.body.insertAdjacentHTML("beforeend",`
   <nav class="rail" aria-label="Atalhos">${pages.map(navLink).join("")}</nav>
   <nav class="mobile" aria-label="Acesso rápido">
-    ${navLink(pages[0])}${search}${navLink({...pages[2],symbol:"field",title:"Jogos"})}${hearts}${menu}
+    ${navLink(page.home)}${search}${navLink({...page.next,symbol:"field",title:"Jogos"})}${hearts}${menu}
   </nav>
   <a class="round back-top" href="#main" aria-label="Voltar ao início" hidden>${icon("up")}</a>
   <div id="storage-status" role="status"></div>
@@ -51,8 +55,8 @@ const filters = directory.querySelector(".search-leagues");
 const views = {menu:"Menu",search:"Pesquisa",saved:"Guardados",choose:"Trocar jogo"};
 const extra = [
   {title:"Comparar jogos",info:"Dois jogos, cinco probabilidades",symbol:"compare",href:comparisonURL()},
-  {title:"Arquivo",info:"Pesquisar resultados históricos",symbol:"calendar",href:pages[3].href+"#arquivo"},
-  {title:"Demonstração",info:"Modelo e mercado com dados fictícios",symbol:"field",href:pages[0].href+"#painel"}
+  {title:"Arquivo",info:"Pesquisar resultados históricos",symbol:"calendar",href:page.lab.href+"#arquivo"},
+  {title:"Demonstração",info:"Modelo e mercado com dados fictícios",symbol:"field",href:page.home.href+"#painel"}
 ];
 const batch = 15;
 let view, origin, games, loadError, picker, league, limit;
@@ -105,8 +109,7 @@ function result(game,group) {
 function menuContent() {
   const nav = element("nav","menu-pages");
   nav.setAttribute("aria-label","Páginas");
-  const images = ["estadio","jornada","ligas","laboratorio"];
-  pages.forEach((page,i)=>nav.append(item(page,images[i])));
+  pages.forEach(entry => nav.append(item(entry, entry.art)));
   const tools = element("div","menu-tools");
   tools.append(element("h3","","Acesso rápido"),...extra.map(page=>item(page)));
   hits.replaceChildren(nav,tools);
@@ -172,7 +175,7 @@ function draw() {
       empty.innerHTML = icon("heart");
       empty.append(element("h3","","Ainda não guardaste jogos"),element("p","muted","Toca no coração junto a um jogo para o encontrares aqui."));
       const open = element("a","btn","Ver calendário");
-      open.href = pages[2].href+"#panel";
+      open.href = page.archive.href+"#panel";
       open.insertAdjacentHTML("beforeend",icon("arrow"));
       empty.append(open);
       hits.append(empty);
@@ -249,7 +252,7 @@ document.addEventListener("keydown",event => {
 const footer = document.querySelector(".footer");
 const shortcuts = element("nav","footer-links");
 shortcuts.setAttribute("aria-label","Rodapé");
-for (const item of [pages[1],pages[2],extra[0],pages[3],extra[1]]) {
+for (const item of [page.next,page.portugal,page.archive,extra[0],page.lab,extra[1]]) {
   const link = element("a","",item.title);
   link.href = item.href;
   shortcuts.append(link);

@@ -75,11 +75,11 @@ class InterfaceTests(unittest.TestCase):
 
     def test_layout(self):
         for page, selector in [("", ".game-link"), ("laboratorio/", "#archive tr"), ("previsoes/", ".jornada .save"),
-                               ("previsoes/299/", "#results .save")]:
+                               ("previsoes/299/", "#results .save"), ("previsoes/hoje/", "#day-selector")]:
             self.navigate(page, f"$('{selector}')")
             if page == "laboratorio/":
                 self.js("document.querySelectorAll('details.figures').forEach(e=>e.open=true)")
-            for width in (320, 360, 390, 430, 600, 700, 768, 940, 941, 1024, 1100, 1348, 1366, 1440, 1920):
+            for width in (320, 360, 390, 430, 600, 700, 768, 940, 941, 1024, 1100, 1140, 1199, 1200, 1240, 1280, 1347, 1348, 1366, 1440, 1920):
                 with self.subTest(page=page, width=width):
                     self.size(width)
                     self.wait(f"innerWidth==={width}")
@@ -150,6 +150,26 @@ class InterfaceTests(unittest.TestCase):
         self.assertIn("Benfica",self.js("return $('#match-title').textContent"))
         self.js("$('.dismiss').click()")
         self.wait("!$('.match-sheet') && $('#directory').open && document.activeElement===$('#hits .hit a')")
+
+    def test_all_pages_in_mobile_menu_and_current_route(self):
+        self.size(390)
+        paths = ["", "previsoes/hoje/", "previsoes/", "previsoes/299/", "laboratorio/"]
+        for path in paths:
+            with self.subTest(path=path):
+                self.navigate(path, "$('.mobile [data-view=menu]')")
+                self.js("$('.mobile [data-view=menu]').click()")
+                self.wait("$('#directory').open && $('.menu-pages a')")
+                self.assertEqual(self.js("""
+                    return [...document.querySelectorAll('.menu-pages a')].map(a=>new URL(a.href).pathname)
+                """), ["/"+p for p in paths])
+                self.assertEqual(self.js("""
+                    return [...document.querySelectorAll('.menu-pages a[aria-current=page]')]
+                          .map(a=>new URL(a.href).pathname)
+                """), ["/"+path])
+                self.js("$('#close').click()")
+        self.js("$('.mobile [data-view=menu]').click()")
+        self.js("""$('.menu-pages a[href$="/previsoes/hoje/"]').click()""")
+        self.wait("location.pathname==='/previsoes/hoje/' && !!$('#matchdays')")
 
     def test_calendar_and_sheets(self):
         self.size(320)
@@ -301,7 +321,8 @@ class InterfaceTests(unittest.TestCase):
                 self.assertTrue(self.js("return $('.game').offsetHeight<220 && $('.front-cover').offsetHeight>135"))
                 self.js("$('.masthead [data-view=menu]').click()")
                 self.wait("$('#directory').open && $('.menu-art')?.naturalWidth>0")
-                self.assertEqual(self.js("return document.querySelectorAll('.menu-pages a').length"),4)
+                self.assertEqual(self.js("return document.querySelectorAll('.menu-pages a').length"),5)
+                self.assertTrue(self.js("return [...document.querySelectorAll('.menu-pages a')].some(a=>new URL(a.href).pathname.endsWith('/previsoes/hoje/'))"))
                 self.assertEqual(self.js("return document.querySelectorAll('.menu-tools a').length"),3)
                 self.assertEqual(self.js("""
                     return ['#directory','#hits','.directory-bar','.menu-pages','.menu-tools']

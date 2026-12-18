@@ -145,7 +145,6 @@ function render() {
     button.textContent = labels[i] + ' · ' + miniDate.format(date);
     button.setAttribute('aria-label', labels[i] + ', ' + calendar.format(date));
     button.setAttribute('aria-pressed', String(i === chosen));
-    button.classList.toggle('outline', i !== chosen);
   }
   const date = calendar.format(new Date(key + 'T12:00:00Z'));
   const games = (day?.games || []).slice(0, 50);
