@@ -1,0 +1,3 @@
+socceraction[statsbomb]==1.5.3
+pandas==2.2.3
+multimethod==1.10
