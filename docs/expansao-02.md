@@ -1,0 +1,21 @@
+# IANAL 5.0 · Expansão 02
+
+O objetivo é medir o que torna um prognóstico frágil, sem confundir risco, incerteza, divergência e calibração. Esta expansão complementa [o protocolo operacional](protocolo-5.md) e o arquivo congelado permanece intacto.
+
+| Módulos | Estado e critério |
+| --- | --- |
+| 13–14 · Falso favorito / underdog | Divergência Poisson–Elo–Dixon–Coles e cenários de sensibilidade são indicadores, não um índice validado de falso favorito. Índice e taxa histórica de surpresa exigem previsões independentes, odds pré-jogo autorizadas e uma definição avaliada fora da amostra. |
+| 15 · Jogos semelhantes | Pesquisa de vizinhos histórica em laboratório, por competição, com variáveis disponíveis antes da emissão, distâncias padronizadas, exclusão de registos futuros e abstenção por amostra pequena ou distante. Frequências da amostra, não recomendações nem pesos da produção. Históricos sem hora real de disponibilidade servem apenas para investigação aproximada. |
+| 16–18 · Equipa/jogadores/onzes | Por ativar. Requer eventos e minutos, identidade persistente por jogador, onzes e suplentes com hora de disponibilidade. Cenários sem pesos verificados continuam separados. |
+| 19–20 · Estado do jogo/tempos de golo | Por ativar. Requer eventos com minuto, descontos e resultados a cada momento; não deduzir o intervalo a partir de metade dos golos esperados. |
+| 21–22 · Resultados exatos e empates | Top 3/5 e respetiva massa, 0–0/1–1/2–2 e restantes empates, moda de golos e diferença, baliza inviolada e vitória por ≥3. Derivado da mesma matriz, cujo limite expande conforme a massa de cauda. A comparação de empates usa distribuições Poisson e Dixon–Coles; não promove o segundo modelo. |
+| 23–24 · Desenviesamento e mercado | Poisson utiliza apenas histórico e mandante/visitante; nomes são chaves de pesquisa, não pontuações de reputação. Auditorias de enviesamento adicionais por fazer. Sem comparação de odds sem fontes autorizadas e timestamps. A normalização proporcional existente é um método de referência, não um fornecedor integrado. |
+| 25–27 · Incerteza, contrafactuais, Monte Carlo | Entropia de Shannon normalizada e seis alterações fixas de ±10% às taxas do Poisson. Mostrar quantas alteram a classe mais provável e o maior deslocamento dessa classe. Não são intervalo de confiança, alegação causal nem simulação de expulsões. Para esta matriz o cálculo analítico é preferível. Trajetórias com eventos ainda não implementadas. |
+| 28–29 · DNA / competição | Parâmetros separados por competição e forças ataque/defesa do baseline. Sem etiquetas táticas, jogadores ou efeito agregado sem dados. |
+| 30 · Validação antes de publicar | Guarda de publicação pode bloquear ficheiro inteiro ao falhar a coerência de calendário, identidades, proveniência HTTPS, horas de emissão, estatuto/resultado, probabilidades, somas ou mercados relacionados. Resultado ou probabilidade recusadas não substituem o último ficheiro válido. |
+| 31–32 · Laboratório e challengers | Comparação Poisson vs Elo e Dixon–Coles nos mesmos jogos, por log loss/Brier e com denominadores. Registos pré-jogo separados. Mantém o baseline; não há promoção automática. |
+| 33–35 · Erros, memória e transparência | Versões e resultados ficam no ramo de dados, sem sobrescrever o arquivo. Indicadores por competição e comparação emparelhada. Sem causas presumidas, calibração inventada ou filtros históricos ainda não implementados. |
+| 36–37 · Prioridade, cache e recuperação | Prioridade por competição e hora; modelos executados novamente perante mudança do histórico ou horário, fonte com cache e recuperação da edição anterior. Limite do agendamento: não é serviço de 5 minutos. |
+| 38–40 · Confiança, melhoria, decisão | Sem tiers antes de amostra suficiente. Mostrar previsão, alternativas, dados disponíveis, hora, versão, desacordo e sensibilidade. Manter pesquisa e validação separadas da produção; não atribuir dados táticos nem mostrar falsos consensos. |
+
+O scorecard compara apenas jogos com resultado associado à previsão anterior ao início. Os challengers são comparados com o Poisson exatamente nos mesmos jogos. Sem amostra suficiente não se declara superioridade; as métricas não definem conselhos de aposta.
