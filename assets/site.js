@@ -1,5 +1,5 @@
 import {catalog} from "./catalog.js?v=2";
-import {comparisonURL, country, element, linkGame, teamList} from "./fixtures.js?v=pt-9";
+import {comparisonURL, country, element, linkGame, teamList} from "./fixtures.js?v=pt-10";
 import {root, leagues, clean, matchesTeam, date, icon, gameURL, saved, saveButton} from "./games.js?v=pt-5";
 
 const route = pathname => pathname.replace(/index[.]html$/, "").replace(/\/+$/, "");

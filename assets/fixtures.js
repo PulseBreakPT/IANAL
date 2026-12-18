@@ -17,11 +17,30 @@ export function element(type, className, text) {
   return node;
 }
 
-export function country(league) {
-  const code = {"pt.1":"pt",pl:"en",bl1:"de",bl2:"de",bl3:"de"}[league];
-  if (!code) return document.createTextNode("");
-  const flag = element("i","flag flag-" + code);
+const countryByCompetition = new Map([
+  ["LaLiga","es"],["LaLiga 2","es"],["Brasileirão Série A","br"],["Serie A","it"],["Serie B","it"],
+  ["Ligue 1","fr"],["Ligue 2","fr"],["Primera División Argentina","ar"],["Eredivisie","nl"],
+  ["Primera A Colômbia","co"],["Jupiler Pro League","be"],["Süper Lig","tr"],["Saudi Pro League","sa"],
+  ["Liga MX","mx"],["J1 League","jp"],["K League 1","kr"],["Eliteserien","no"],["Allsvenskan","se"]
+]);
+const legacyFlag = new Map([["pt.1","pt"],["pl","en"],["bl1","de"],["bl2","de"],["bl3","de"],
+  ["scope-liga-portugal-2","pt"],["scope-championship","en"]]);
+
+export function country(league, competitionLabel) {
+  const code = legacyFlag.get(league);
+  if (code) {
+    const flag = element("i","flag flag-" + code);
+    flag.setAttribute("aria-hidden","true");
+    return flag;
+  }
+  const countryCode = countryByCompetition.get(competitionLabel) || (league === "nl.1" ? "nl" : "");
+  if (!countryCode) return document.createTextNode("");
+  const flag = element("img","flag");
+  flag.alt = "";
   flag.setAttribute("aria-hidden","true");
+  flag.loading = "lazy";
+  flag.decoding = "async";
+  flag.src = new URL("assets/flags/"+countryCode+".svg",root).href;
   return flag;
 }
 
@@ -315,7 +334,7 @@ function openGame(game,group,opener) {
     const isPT = current.league === "pt.1";
     const round = current.roundForecast;
     find("#match-title").textContent = title;
-    find(".competition").replaceChildren(country(current.league),current.competitionLabel ?? leagues[current.league]);
+    find(".competition").replaceChildren(country(current.league,current.competitionLabel),current.competitionLabel ?? leagues[current.league]);
     find(".sheet-top .save")?.remove();
     close.before(saveButton(current.id,title));
     const match = element("div","lineup");
