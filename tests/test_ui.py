@@ -25,19 +25,37 @@ const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
 }).formatToParts(new Date()).map(x=>[x.type,x.value]));
 const day=parts.year+'-'+parts.month+'-'+parts.day;
 const scores=[[1,0,180],[1,1,160],[2,0,120],[0,0,90],[2,1,80]].map(([home,away,probability_milli])=>({home,away,probability_milli}));
-const fixture={version:1,generated_at:new Date().toISOString(), sources:[],days:[{date:day,games:[{
+const future=new Date(Date.now()+60*60*1000).toISOString();
+const earlier=new Date(Date.now()-60*1000).toISOString();
+const game={
   id:'fixture',competition:'Teste local',home:'Equipa A',away:'Equipa B',
-  kickoff:day+'T22:00:00Z',issued_at:day+'T12:00:00Z',status:'scheduled',
+  kickoff:future,issued_at:earlier,status:'scheduled',
   probabilities:{'1x2':[500,250,250],over_2_5:500,btts:480},
   details:{top_scores:scores.slice(0,3),top5_scores:scores,top3_mass_milli:460,top5_mass_milli:630,
     expected_goals:[1.25,1.3],over_1_5_milli:700,over_3_5_milli:290,double_chance_milli:[750,750,500],
     draw_scores_milli:[90,160,0,0],normalized_entropy:.88,sensitivity_milli:55,tipping_scenarios:1,
     scenario_count:6,data_quality:'Teste sem dados externos'}
-}]}]};
+};
+const fixture={version:1,generated_at:new Date().toISOString(),sources:[],days:[{date:day,games:[
+  game, {...game,id:'shifted',home:'Hora alterada'},
+  {...game,id:'unsafe',home:'Fonte inválida'}, {...game,id:'old',home:'Nota antiga'}
+]}]};
+const evidence={id:'fixture',kickoff:future,reviewed_at:earlier,evidence:'Há evidência a favor.',
+  counterEvidence:'Há uma contraprova.',watch:'Falta verificar o onze.',
+  sources:[{label:'Fonte de teste',url:'https://example.com/antevisao'}]};
+const contextFixture={version:1,matches:[evidence,
+  {...evidence,id:'shifted',kickoff:new Date(Date.parse(future)+60_000).toISOString()},
+  {...evidence,id:'unsafe',sources:[{label:'URL de teste', url:'javascript:void(0)'}]},
+  {...evidence,id:'old',reviewed_at:new Date(Date.now()-25*60*60*1000).toISOString()}
+]};
 const nativeFetch=window.fetch;
-window.fetch=(url,...args)=>String(url).includes('/ianal-previsoes/rolling.json')
-  ? Promise.resolve(new Response(JSON.stringify(fixture),{headers:{'Content-Type':'application/json'}}))
-  : nativeFetch.call(window,url,...args);
+window.fetch=(url,...args)=>{
+  if(String(url).includes('/ianal-previsoes/rolling.json'))
+    return Promise.resolve(new Response(JSON.stringify(fixture),{headers:{'Content-Type':'application/json'}}));
+  if(String(url).endsWith('/contexto.json'))
+    return Promise.resolve(new Response(JSON.stringify(contextFixture),{headers:{'Content-Type':'application/json'}}));
+  return nativeFetch.call(window,url,...args);
+};
 </script>
 """
         page = (ROOT / "previsoes/hoje/index.html").read_text().replace("<head>", "<head>"+fixture).encode()
@@ -212,10 +230,10 @@ class InterfaceTests(unittest.TestCase):
                 self.js("$('.forecast-disclosure summary').click()")
                 self.assertTrue(self.js("return $('.forecast-disclosure').open"))
                 self.assertEqual(self.js("""
-                    return [...document.querySelectorAll('.forecast-section h4')].map(e=>e.textContent)
+                    return [...$('.rolling-game').querySelectorAll('.forecast-section h4')].map(e=>e.textContent)
                 """), ["Resultados exatos","Golos esperados","Totais de golos","Dupla hipótese",
                         "Empates por marcador","Estabilidade da previsão","Qualidade dos dados"])
-                self.assertEqual(self.js("return document.querySelectorAll('.forecast-scores li').length"),5)
+                self.assertEqual(self.js("return $('.rolling-game').querySelectorAll('.forecast-scores li').length"),5)
                 self.assertTrue(self.js("""
                     const details=$('.forecast-disclosure'), metric=$('.forecast-metrics');
                     return getComputedStyle(metric).display==='grid'
@@ -227,6 +245,16 @@ class InterfaceTests(unittest.TestCase):
                 self.assertIn("1,25", self.js("return document.querySelectorAll('.forecast-section')[1].innerText"))
                 self.js("$('.forecast-disclosure summary').click()")
                 self.assertFalse(self.js("return $('.forecast-disclosure').open"))
+
+    def test_rolling_editorial_context_is_scoped_and_expires(self):
+        self.size(390)
+        self.navigate("previsoes/hoje/?fixture=formatted-details", "$('.forecast-context')")
+        self.assertEqual(self.js("return document.querySelectorAll('.forecast-context').length"), 1)
+        self.assertIn("Equipa A", self.js("return $('.forecast-context').closest('article').innerText"))
+        self.assertIn("Não altera as probabilidades", self.js("return $('.forecast-context').innerText"))
+        self.assertEqual(self.js("return $('.forecast-context a').href"), "https://example.com/antevisao")
+        self.assertEqual(self.js("return document.querySelectorAll('.rolling-game').length"), 4)
+        self.assertTrue(self.js("return $('.forecast-context').scrollWidth <= $('.forecast-context').clientWidth+2"))
 
     def test_calendar_and_sheets(self):
         self.size(320)

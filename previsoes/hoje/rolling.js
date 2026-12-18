@@ -1,4 +1,5 @@
 const source = 'https://raw.githubusercontent.com/PulseBreakPT/IANAL/ianal-previsoes/rolling.json';
+const contextSource = new URL('./contexto.json', import.meta.url);
 const lisbon = 'Europe/Lisbon';
 const clock = new Intl.DateTimeFormat('pt-PT', { timeZone: lisbon, dateStyle: 'medium', timeStyle: 'short' });
 const shortClock = new Intl.DateTimeFormat('pt-PT', { timeZone: lisbon, hour: '2-digit', minute: '2-digit' });
@@ -13,6 +14,7 @@ const labels = ['Hoje', 'Amanhã', 'Daqui a 2 dias', 'Daqui a 3 dias'];
 const miniDate = new Intl.DateTimeFormat('pt-PT', { timeZone: 'UTC', day: '2-digit', month: '2-digit' });
 let chosen = 0;
 let saved = null;
+let context = new Map();
 const el = (tag, text, cls) => {
   const node = document.createElement(tag);
   if (text !== undefined) node.textContent = text;
@@ -145,7 +147,53 @@ function matchDetails(value, markets) {
   d.append(summary, panel);
   return d;
 }
-function gameCard(game) {
+function editorialContext(game, now) {
+  const match = context.get(game.id);
+  if (!match || game.status !== 'scheduled' || !instant(game.kickoff) ||
+      !instant(match.kickoff) || !instant(match.reviewed_at)) return null;
+  const kickoff = Date.parse(game.kickoff);
+  if (kickoff !== Date.parse(match.kickoff) || now >= kickoff || Date.parse(match.reviewed_at) > now ||
+      Date.parse(match.reviewed_at) >= kickoff || now - Date.parse(match.reviewed_at) > 24 * 60 * 60 * 1000) return null;
+  const evidence = [['O que pesa a favor', 'evidence'], ['O que contraria', 'counterEvidence'],
+                    ['O que falta confirmar', 'watch']];
+  if (!evidence.every(([, field]) => typeof match[field] === 'string' && match[field].trim() && match[field].length <= 320)
+      || !Array.isArray(match.sources) || !match.sources.length || match.sources.length > 3) return null;
+  const sources = el('ul', undefined, 'forecast-context-sources');
+  for (const source of match.sources) {
+    if (!source || typeof source.label !== 'string' || typeof source.url !== 'string' || !source.label.trim()) return null;
+    const link = external(source.label, source.url);
+    if (link.nodeType !== 1) return null;
+    const line = el('li');
+    line.append(link);
+    sources.append(line);
+  }
+  const block = el('section', undefined, 'forecast-context');
+  block.append(el('h4', 'Contexto pré-jogo'), el('p', 'Análise editorial. Não altera as probabilidades do modelo.', 'forecast-caption'));
+  const list = el('dl');
+  for (const [label, field] of evidence) list.append(el('dt', label), el('dd', match[field]));
+  const checked = el('p', undefined, 'forecast-caption');
+  checked.append('Verificado em ', dateTime(match.reviewed_at, clock), ' (Lisboa).');
+  block.append(list, checked, sources);
+  return block;
+}
+async function loadEditorial() {
+  try {
+    const response = await fetch(contextSource, {cache:'no-store', signal: AbortSignal.timeout(4500)});
+    if (!response.ok) return;
+    const payload = await response.json();
+    if (payload?.version !== 1 || !Array.isArray(payload.matches) || payload.matches.length > 200) return;
+    const updated = new Map();
+    for (const entry of payload.matches) {
+      if (!entry || typeof entry.id !== 'string' || updated.has(entry.id)) return;
+      updated.set(entry.id, entry);
+    }
+    context = updated;
+    if (saved) render();
+  } catch {
+    // An editorial source must never prevent access to the rolling forecast.
+  }
+}
+function gameCard(game, now) {
   const card = el('article', undefined, 'rolling-game');
   card.dataset.fixture = game.id;
   const status = Object.hasOwn(statusName, game.status) ? statusName[game.status] : 'Estado por confirmar';
@@ -174,6 +222,8 @@ function gameCard(game) {
   } else {
     card.append(el('p', 'Sem previsão' + (game.reason ? ' · ' + game.reason : '.')));
   }
+  const editorial = editorialContext(game, now);
+  if (editorial) card.append(editorial);
   const cite = el('p');
   cite.append('Fonte: ', external(game.source_label || 'Calendário', game.source_url));
   card.append(cite);
@@ -202,7 +252,7 @@ function render() {
   const opened = new Set([...list.querySelectorAll('.forecast-disclosure[open]')]
     .map((d) => d.closest('[data-fixture]').dataset.fixture));
   const rendered = games.map((g) => {
-    const card = gameCard(g);
+    const card = gameCard(g, now);
     const detail = card.querySelector('.forecast-disclosure');
     if (detail && opened.has(g.id)) detail.open = true;
     return card;
@@ -284,4 +334,5 @@ async function refresh() {
 }
 buttons.forEach((button, i) => button.addEventListener('click', () => { chosen = i; render(); }));
 refresh();
-setInterval(refresh, 5 * 60 * 1000);
+loadEditorial();
+setInterval(() => { refresh(); loadEditorial(); }, 5 * 60 * 1000);

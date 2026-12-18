@@ -138,3 +138,11 @@
   .forecast-section { padding: .55rem; }
   .forecast-score { gap: .32rem; }
 }
+
+.forecast-context { margin-top:.8rem; padding:.75rem; border:1px solid var(--line); border-radius:.8rem; background:#f7faf7 }
+.forecast-context h4 { margin:0 0 .4rem; color:var(--forest); font-size:.9rem; font-weight:750 }
+.forecast-context dl { margin:.6rem 0 }
+.forecast-context dt { margin:.55rem 0 .15rem; color:var(--forest); font-size:.76rem; font-weight:700 }
+.forecast-context dd { margin:0; color:var(--ink); font-size:.81rem; line-height:1.55 }
+.forecast-context-sources { display:flex; flex-wrap:wrap; gap:.3rem .85rem; list-style:none; margin:.45rem 0 0; padding:0; font-size:.75rem }
+.forecast-context-sources a { display:inline-block; padding:.35rem 0; color:var(--green) }
