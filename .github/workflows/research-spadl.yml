@@ -1,0 +1,24 @@
+name: IANAL optional SPADL synthetic checks
+on:
+  pull_request:
+    paths:
+      - intelligence/statsbomb_research.py
+      - tests/test_statsbomb_research.py
+      - requirements-research-spadl.txt
+      - .github/workflows/research-spadl.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      IANAL_REQUIRE_SPADL: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements-research-spadl.txt
+      - run: python -m unittest discover -s tests -p test_statsbomb_research.py -v
