@@ -1,6 +1,6 @@
 import {teams} from "./clubs.js";
 import {root, forecasts, gameURL, leagues, pct, icon, saveButton} from "./games.js?v=pt-5";
-import {confidenceChip, eliteBadge, goalParts, methodParts, outcomeLabel, summaryParts} from "./insights.js?v=pt-5";
+import {confidenceChip, eliteBadge, goalParts, methodParts, outcomeLabel, summaryParts} from "./insights.js?v=pt-6";
 
 const lisbon = options => new Intl.DateTimeFormat("pt-PT",{timeZone:"Europe/Lisbon", ...options});
 const day = lisbon({day:"numeric",month:"long"});
@@ -317,6 +317,7 @@ function openGame(game,group,opener) {
     const calendar = lisbon({weekday:"long", day:"numeric",month:"long",year:"numeric"});
     match.append(element("p","match-date",calendar.format(date)),pair(current));
     if (isPT) match.append(element("small","","Hora de Lisboa"));
+    if (current.longRange) match.append(element("small","",kickoff.format(date)+" · Lisboa · Horário provisório"));
     const reading = element("div","reading");
     const titleRow = element("div","reading-title");
     titleRow.append(element("h3","","Probabilidades 1X2"),decision(current));
@@ -328,6 +329,7 @@ function openGame(game,group,opener) {
       reading.append(reason);
     }
     const method = [...methodParts(current)];
+    if (current.longRange) method.push(element("p","intel-note","Edição de "+calendar.format(new Date(current.longRange.issuedAt))+". Poisson independente, sem onzes, lesões, xG ou odds. Não tem avaliação de confiança nem indicação de aposta."));
     if (isPT) {
       const models = element("div","model-comparison","A comparar os três modelos…");
       method.unshift(models);
@@ -338,7 +340,7 @@ function openGame(game,group,opener) {
     source.addEventListener("click",leave);
     method.push(source);
     const goalsTab = goalParts(current);
-    if (!goalsTab.length) {
+    if (current.longRange || !goalsTab.length) {
       const markets = element("div","goal-grid");
       markets.append(goals("Mais de 2,5 golos",current.over_2_5_milli),goals("Ambas marcam",current.btts_milli));
       goalsTab.push(markets);

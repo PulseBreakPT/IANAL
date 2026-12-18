@@ -1,5 +1,6 @@
-import {comparisonURL, country, element, linkGame, teamList} from "./fixtures.js?v=pt-5";
-import {root, leagues, clean, matchesTeam, date, icon, forecasts, gameURL, saved, saveButton} from "./games.js?v=pt-5";
+import {catalog} from "./catalog.js?v=1";
+import {comparisonURL, country, element, linkGame, teamList} from "./fixtures.js?v=pt-6";
+import {root, leagues, clean, matchesTeam, date, icon, gameURL, saved, saveButton} from "./games.js?v=pt-5";
 
 const route = pathname => pathname.replace(/index[.]html$/, "").replace(/\/+$/, "");
 const currentPath = route(window.location.pathname);
@@ -7,8 +8,7 @@ const pages = [
   ["home", "home", "Início", "Jogos por liga e comparação", "", "estadio"],
   ["next", "calendar", "Próximos jogos", "Hoje, amanhã e os dois dias seguintes", "previsoes/hoje/", "jornada"],
   ["portugal", "trophy", "Liga Portugal", "Jornada 15 · Os nove jogos", "previsoes/", "jornada"],
-  ["archive", "chart", "Todos os jogos", "299 jogos, cinco ligas, filtros e confiança", "previsoes/299/", "ligas"],
-  ["extended", "calendar", "500 jogos", "Quatro ligas · Edição de longo prazo", "previsoes/500/", "ligas"],
+  ["archive", "chart", "Todos os jogos", "799 jogos, cinco ligas e fichas de previsão", "previsoes/299/", "ligas"],
   ["lab", "flask", "Acerto do modelo", "Quanto acertámos em jogos já disputados", "laboratorio/", "laboratorio"]
 ].map(([key,symbol,title,info,path,art]) => {
   const url = new URL(path, root);
@@ -205,7 +205,7 @@ function openDirectory(name,trigger,selection=null) {
   if (!directory.open) directory.showModal();
   directory.scrollTop = 0;
   (name === "search" ? input : close).focus();
-  if (name !== "menu" && !games) forecasts().then(d => {
+  if (name !== "menu" && !games) catalog().then(d => {
     games = d.games;
     if (directory.open) draw();
   }).catch(() => {loadError = true; if (directory.open) draw();});

@@ -203,7 +203,7 @@ class InterfaceTests(unittest.TestCase):
 
     def test_all_pages_in_mobile_menu_and_current_route(self):
         self.size(390)
-        paths = ["", "previsoes/hoje/", "previsoes/", "previsoes/299/", "previsoes/500/", "laboratorio/"]
+        paths = ["", "previsoes/hoje/", "previsoes/", "previsoes/299/", "laboratorio/"]
         for path in paths:
             with self.subTest(path=path):
                 self.navigate(path, "$('.mobile [data-view=menu]')")
@@ -221,22 +221,30 @@ class InterfaceTests(unittest.TestCase):
         self.js("""$('.menu-pages a[href$="/previsoes/hoje/"]').click()""")
         self.wait("location.pathname==='/previsoes/hoje/' && !!$('#matchdays')")
 
-    def test_extended_edition_filters_and_pagination(self):
+    def test_extended_edition_uses_original_match_sheet(self):
         for width in (390, 1440):
             with self.subTest(width=width):
                 self.size(width)
-                self.navigate("previsoes/500/", "$('#edition-results tr')")
-                self.assertEqual(self.js("return $('#edition-results').rows.length"), 25)
-                self.assertIn("de 500", self.js("return $('#edition-count').textContent"))
-                self.js("$('#edition-more').click()")
-                self.assertEqual(self.js("return $('#edition-results').rows.length"), 50)
-                self.js("$('#edition-league').value='Premier League'; $('#edition-league').dispatchEvent(new Event('input'))")
-                self.assertIn("de 120", self.js("return $('#edition-count').textContent"))
-                self.js("$('#edition-search').value='sem-equipa'; $('#edition-search').dispatchEvent(new Event('input'))")
-                self.assertIn("Sem jogos", self.js("return $('#edition-count').textContent"))
-                self.js("$('#edition-reset').click()")
-                self.assertIn("de 500", self.js("return $('#edition-count').textContent"))
-                self.assertLessEqual(self.js("return document.documentElement.scrollWidth-document.documentElement.clientWidth"), 0)
+                self.navigate("previsoes/299/", "$('#results tr') && $('#count').textContent.includes('799')")
+                self.assertEqual(self.js("return $('#results').rows.length"), 25)
+                self.js("$('#more').click()")
+                self.assertEqual(self.js("return $('#results').rows.length"), 50)
+                self.js("$('#edition').value='500'; $('#edition').dispatchEvent(new Event('change'))")
+                self.assertIn("de 500", self.js("return $('#count').textContent"))
+                self.js("$('#league').value='pl'; $('#league').dispatchEvent(new Event('change'))")
+                self.assertIn("de 120", self.js("return $('#count').textContent"))
+                self.js("$('#results .open-match').click()")
+                self.wait("$('.match-sheet[open] .reading')")
+                self.assertIn("provisório", self.js("return $('.match-sheet .lineup').textContent"))
+                self.assertFalse(self.js("return !!$('.match-sheet .confidence')"))
+                self.js("$('#tab-golos').click()")
+                self.assertEqual(self.js("return document.querySelectorAll('#panel-golos .score-grid tbody td').length"),36)
+                self.assertEqual(self.js("return document.querySelectorAll('#panel-golos .top-scores li').length"),3)
+                self.assertLessEqual(self.js("return document.documentElement.scrollWidth-document.documentElement.clientWidth"),0)
+                self.js("$('.dismiss').click()")
+                self.navigate("previsoes/500/", "location.pathname==='/previsoes/299/' && $('#results tr')")
+                self.assertIn("de 500", self.js("return $('#count').textContent"))
+                self.assertEqual(self.js("return $('#edition').value"), "500")
 
     def test_rolling_prediction_details_layout(self):
         for width in (320,390,768,1440):
@@ -423,7 +431,7 @@ class InterfaceTests(unittest.TestCase):
                 self.assertTrue(self.js("return $('.game').offsetHeight<220 && $('.front-cover').offsetHeight>135"))
                 self.js("$('.masthead [data-view=menu]').click()")
                 self.wait("$('#directory').open && $('.menu-art')?.naturalWidth>0")
-                self.assertEqual(self.js("return document.querySelectorAll('.menu-pages a').length"),6)
+                self.assertEqual(self.js("return document.querySelectorAll('.menu-pages a').length"),5)
                 self.assertTrue(self.js("return [...document.querySelectorAll('.menu-pages a')].some(a=>new URL(a.href).pathname.endsWith('/previsoes/hoje/'))"))
                 self.assertEqual(self.js("return document.querySelectorAll('.menu-tools a').length"),3)
                 self.assertEqual(self.js("""
