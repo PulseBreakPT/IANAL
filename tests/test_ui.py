@@ -303,9 +303,10 @@ class InterfaceTests(unittest.TestCase):
                 self.wait("$('#directory').open && $('.menu-art')?.naturalWidth>0")
                 self.assertEqual(self.js("return document.querySelectorAll('.menu-pages a').length"),4)
                 self.assertEqual(self.js("return document.querySelectorAll('.menu-tools a').length"),3)
-                self.assertTrue(self.js("""
-                    return ['#directory','#hits','.directory-bar','.menu-pages','.menu-tools'].every(s=>$(s).scrollWidth-$(s).clientWidth<=2)
-                """))
+                self.assertEqual(self.js("""
+                    return ['#directory','#hits','.directory-bar','.menu-pages','.menu-tools']
+                      .map(s=>[s,$(s).scrollWidth-$(s).clientWidth]).filter(([,extra])=>extra>2)
+                """),[])
                 self.js("$('#close').click()")
         self.js("$('[data-layout=cards]').click()")
         self.assertTrue(self.js("return !$('#next').hidden && $('[data-league=bl1]').getAttribute('aria-pressed')==='true'"))

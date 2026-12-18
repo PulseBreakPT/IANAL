@@ -221,7 +221,7 @@
   padding:clamp(1.05rem,3vw,2.1rem) 0; margin-bottom:1.75rem; border-bottom:1px solid #154f3726;
 }
 .directory-bar::before {
-  content:""; position:absolute; inset:0 -.5rem; z-index:-1;
+  content:""; position:absolute; inset:0; z-index:-1;
   background:var(--glass); -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px);
   mask-image:linear-gradient(90deg,transparent,black .5rem calc(100% - .5rem),transparent);
 }
@@ -331,7 +331,7 @@
 .footer .brand img { width:2.65rem }
 .footer-links { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem clamp(1rem,2vw,2.2rem) }
 .footer-links a { font-size:.91rem; text-decoration:none; min-height:44px; font-weight:550; color:var(--ink) }
-.footer > a:last-child { justify-self:end; min-height:44px; text-decoration:none }
+.footer > a:last-child { justify-self:end; min-height:44px; text-decoration:none; padding-inline-end:.45rem }
 .footer > span { font-size:.84rem }
 @media (max-width:940px) {
   .footer { grid-template-columns:1fr; gap:1rem }
