@@ -1,68 +1,15 @@
 <!doctype html>
 <html lang="pt-PT">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#fafbf7">
-  <meta name="description" content="Consulta as 500 projeções adicionais de futebol, por equipa e competição.">
-  <title>IANAL · 500 jogos</title>
-  <link rel="icon" href="../../assets/bola.svg" type="image/svg+xml">
-  <link rel="preload" href="../../assets/fonts/big-shoulders-display.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../../assets/site.css?v=pt-6">
-  <link rel="stylesheet" href="../../assets/football.css?v=pt-5">
-  <link rel="stylesheet" href="../../assets/edition.css?v=pt-5">
-  <link rel="stylesheet" href="../../assets/intelligence.css?v=pt-5">
-  <script type="module" src="../../assets/site.js?v=pt-7"></script>
-</head>
-<body>
-<a class="skip" href="#main">Saltar para as projeções</a>
-<header class="header">
-  <div class="masthead wrap">
-    <a class="brand" href="../../" aria-label="IANAL, início"><img src="../../assets/bola.svg" width="49" height="42" alt=""><b>IA<span>NAL</span></b></a>
-    <nav class="primary" aria-label="Navegação principal">
-      <a href="../../">Início</a>
-      <a href="../hoje/">Próximos jogos</a>
-      <a href="../../previsoes/">Liga Portugal</a>
-      <a href="../../previsoes/299/">Arquivo dos 299</a>
-      <a href="./" aria-current="page">500 jogos</a>
-      <a href="../../laboratorio/">Acerto do modelo</a>
-    </nav>
-    <div class="actions"></div>
-  </div>
-</header>
-<main id="main" class="wrap" tabindex="-1">
-<section class="premiere inside" aria-labelledby="headline">
-  <img class="poster" src="../../assets/ligas.webp" width="1122" height="395" alt="" fetchpriority="high">
-  <div class="copy">
-    <p class="crumbs"><a href="../../">Início</a> / Projeções adicionais</p>
-    <h1 id="headline"><em>Quatro ligas</em> <strong>500 jogos<span>.</span></strong></h1>
-    <p class="lead">Edição de longo prazo, de 20 de fevereiro a 23 de maio de 2027.</p>
-    <p id="edition-status" role="status">A carregar as projeções…</p>
-  </div>
-</section>
-<section class="panel" aria-labelledby="estimates">
-  <h2 id="estimates">Projeções por jogo</h2>
-  <div class="controls">
-    <label>Procurar equipa <input id="edition-search" type="search" placeholder="Bayern, Arsenal…"></label>
-    <label>Competição <select id="edition-league"><option value="">Todas as ligas</option></select></label>
-    <label>Data (Lisboa) <input id="edition-day" type="date"></label>
-    <button class="reset" id="edition-reset" type="button">Limpar filtros</button>
-  </div>
-  <p id="edition-count" role="status"></p>
-  <div class="table-wrap forecast all-games" role="region" aria-label="Probabilidades pré-jogo" tabindex="0">
-    <table><thead><tr><th scope="col">Data (Lisboa)</th><th scope="col">Jogo</th><th scope="col">Liga</th><th scope="col">Casa</th><th scope="col">Empate</th><th scope="col">Fora</th><th scope="col">+2,5 golos</th><th scope="col">Ambas marcam</th><th scope="col">Resultado exato</th></tr></thead><tbody id="edition-results"></tbody></table>
-  </div>
-  <button class="btn" type="button" id="edition-more" hidden>Mostrar mais jogos</button>
-  <noscript><p>Para consultar sem JavaScript, <a href="../../data/previsoes-500.json">abre o ficheiro de dados</a>.</p></noscript>
-</section>
-<section class="panel prose" aria-labelledby="sources">
-  <h2 id="sources">Fontes e limites</h2>
-  <p>As probabilidades são calculadas pelo modelo de Poisson independente para os 90 minutos e descontos. O resultado exato mais provável tem a sua própria probabilidade, distinta da probabilidade de vencer.</p>
-  <p>Os horários são provisórios. Todos os jogos estavam a mais de 21 dias quando foram calculados. Não há indicações de aposta nem dados de onzes, lesões, xG ou odds. Esta edição fixa não substitui o <a href="../hoje/">painel automático</a> nem o <a href="../299/">arquivo dos 299</a>.</p>
-  <p>Fonte dos calendários e resultados: <a href="https://www.openligadb.de/en/license">OpenLigaDB, ODbL 1.0</a>. Os dados de identificação e calendário nesta edição são disponibilizados sob ODbL 1.0. As probabilidades são cálculos do IANAL.</p>
-  <p><a href="../../data/previsoes-500.json" download>Descarregar projeções e proveniência (JSON)</a></p>
-</section>
-</main>
-<footer class="wrap footer"><span>IANAL · Análise de futebol</span><a href="https://github.com/PulseBreakPT/IANAL">Projeto no GitHub</a></footer>
-<script type="module" src="edition.js?v=1"></script>
-</body></html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IANAL · Catálogo unificado</title>
+<link rel="canonical" href="../299/">
+<p>Os 500 jogos foram integrados no catálogo. <a href="../299/?edicao=500#panel">Consultar os 500 jogos</a>.</p>
+<script type="module">
+const url=new URL("../299/",location.href);
+url.search=location.search;
+if(!url.searchParams.has("edicao")) url.searchParams.set("edicao","500");
+url.hash=location.hash || "#panel";
+location.replace(url);
+</script>
+</html>

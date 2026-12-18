@@ -1,6 +1,6 @@
 import {date, gameURL, leagues, icon} from "./games.js?v=pt-5";
-import {comparisonURL, country, element, linkGame, milli, teamList} from "./fixtures.js?v=pt-5";
-import {openPicker} from "./site.js?v=pt-6";
+import {comparisonURL, country, element, linkGame, milli, teamList} from "./fixtures.js?v=pt-6";
+import {openPicker} from "./site.js?v=pt-8";
 import {confidenceChip} from "./insights.js?v=pt-5";
 
 const metrics = ["Vitória da casa","Empate","Vitória de fora","Mais de 2,5 golos","Ambas marcam"];

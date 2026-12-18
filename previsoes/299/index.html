@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fafbf7">
-  <meta name="description" content="Consulta as 299 projeções por equipa, competição e decisão do modelo.">
+  <meta name="description" content="Consulta as 799 projeções por equipa, competição e decisão do modelo.">
   <title>IANAL · Todos os jogos</title>
   <link rel="icon" href="../../assets/bola.svg" type="image/svg+xml">
   <link rel="preload" href="../../assets/fonts/big-shoulders-display.woff2" as="font" type="font/woff2" crossorigin>
@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="../../assets/football.css?v=pt-5">
   <link rel="stylesheet" href="../../assets/edition.css?v=pt-5">
   <link rel="stylesheet" href="../../assets/intelligence.css?v=pt-5">
-  <script type="module" src="../../assets/site.js?v=pt-6"></script>
+  <script type="module" src="../../assets/site.js?v=pt-8"></script>
 </head>
 <body>
 <a class="skip" href="#main">Saltar para as projeções</a>
@@ -34,7 +34,7 @@
     <img class="poster" src="../../assets/ligas.webp" width="1122" height="395" alt="" fetchpriority="high">
     <div class="copy">
       <nav class="crumbs" aria-label="Percurso"><a href="../../">Início</a><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg?v=pt-5#next"/></svg>Todos os jogos</nav>
-      <h1 id="headline"><em>Cinco ligas</em> <strong>299 jogos<span>.</span></strong></h1>
+      <h1 id="headline"><em>Cinco ligas</em> <strong>799 jogos<span>.</span></strong></h1>
       <p class="lead">Escolhe uma data ou equipa e toca no jogo para abrir a análise.</p>
       <p id="status" role="status">A carregar a edição…</p>
     </div>
@@ -46,6 +46,7 @@
 <div class="controls">
 <label>Procurar equipa <input type="search" id="search" placeholder="Bayern, Porto…"></label>
 <label>Competição <select id="league"><option value="">Todas as ligas</option><option value="pt.1">Liga Portugal</option><option value="pl">Premier League</option><option value="bl1">Bundesliga</option><option value="bl2">2. Bundesliga</option><option value="bl3">3. Liga</option></select></label>
+<label>Edição <select id="edition"><option value="">Todas as edições</option><option value="299">299 jogos originais</option><option value="500">500 jogos adicionais</option></select></label>
 <label>Estado <select id="filter"><option value="">Todos</option><option value="selected">Com indicação</option><option value="abstained">Abstenções</option></select></label>
 <label class="intel-control">Confiança <select id="confidence" data-testid="confidence-filter"><option value="">Todos os níveis</option><option value="alta">Alta</option><option value="media">Média</option><option value="baixa">Baixa</option><option value="elite">Só escolhas elite (90%+)</option></select></label>
 <label class="intel-control">Ordenar <select id="order" data-testid="order-select"><option value="">Data</option><option value="safe">Mais seguras primeiro</option></select></label>
@@ -58,14 +59,14 @@
 <section class="panel prose" id="fontes" aria-labelledby="source">
   <h2 id="source">Fontes e limites</h2>
   <p>Esta edição regista as datas disponíveis no momento da recolha. O calendário pode mudar. Para horizontes superiores a 21 dias, as projeções são provisórias e o modelo abstém-se de indicar um desfecho. A cobertura mede a proporção de jogos com indicação. Não mede o acerto.</p>
-  <p>O nível de confiança é a probabilidade estimada de acerto do desfecho mais provável. Parte da probabilidade publicada e encolhe-a para um terço quando o jogo está a mais de 7 dias, os modelos divergem ou falta histórico. É alta a partir de 60% e média a partir de 48%. A escolha mais segura é o mercado com maior probabilidade depois do mesmo ajuste. É <strong>elite</strong> quando fica em 90% ou mais: no arquivo histórico, as 10 escolhas deste nível acertaram, mas com tão poucos jogos o acerto real pode estar entre 72% e 100%. Nenhum nível garante o resultado.</p>
+  <p>Nos 299 jogos originais, o nível de confiança é a probabilidade estimada de acerto do desfecho mais provável. Parte da probabilidade publicada e encolhe-a para um terço quando o jogo está a mais de 7 dias, os modelos divergem ou falta histórico. É alta a partir de 60% e média a partir de 48%. A escolha mais segura é o mercado com maior probabilidade depois do mesmo ajuste. É <strong>elite</strong> quando fica em 90% ou mais: no arquivo histórico, as 10 escolhas deste nível acertaram, mas com tão poucos jogos o acerto real pode estar entre 72% e 100%. Nenhum nível garante o resultado.</p>
   <p>O modelo utiliza resultados anteriores e exclui onzes, lesões, xG e odds. Os dados de identificação e calendário de Inglaterra e da Alemanha provêm da <a href="https://www.openligadb.de/en/license">OpenLigaDB (ODbL 1.0)</a> e são disponibilizados sob ODbL 1.0. O ficheiro inclui as fontes. Para Portugal, consulta o <a href="../#fontes">protocolo e fontes da jornada 15</a>.</p>
-<p><a href="../../data/previsoes-299.json" download>Descarregar as 299 projeções em JSON</a> · <a href="https://github.com/PulseBreakPT/IANAL/blob/main/docs/prospetivo.md">Metodologia</a></p></section>
+<p><a href="../../data/previsoes-299.json" download>Descarregar as 799 projeções em JSON</a> · <a href="https://github.com/PulseBreakPT/IANAL/blob/main/docs/prospetivo.md">Metodologia</a></p></section>
 </main>
 <footer class="wrap footer">
   <span>IANAL · Análise de futebol</span>
   <a href="https://github.com/PulseBreakPT/IANAL">Projeto no GitHub <svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg?v=pt-5#arrow"/></svg></a>
 </footer>
-<script type="module" src="panel.js?v=pt-5"></script>
+<script type="module" src="panel.js?v=pt-8"></script>
 </body>
 </html>

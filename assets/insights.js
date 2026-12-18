@@ -111,8 +111,8 @@ function safeBlock(game) {
   return block;
 }
 
-function expected(game) {
-  const [home,away] = game.insight.rates;
+function expected(game,rates) {
+  const [home,away] = rates;
   const block = el("div","xg");
   block.dataset.testid = "expected-goals-rate";
   block.append(el("span","kicker","Golos esperados"));
@@ -130,12 +130,13 @@ function expected(game) {
   return block;
 }
 
-function scores(game) {
-  const [home,away] = game.insight.rates;
+function scores(game,rates) {
+  const [home,away] = rates;
   const P = poisson(home,6), Q = poisson(away,6);
   const cells = P.flatMap((p,i)=>Q.map((q,j)=>({i,j,v:p*q})));
-  const top = [...cells].sort((x,y)=>y.v-x.v).slice(0,3);
-  const max = top[0].v;
+  const top = game.longRange ? game.longRange.scores.map(s=>({i:s.home,j:s.away,v:s.probability_milli/1000})) :
+    [...cells].sort((x,y)=>y.v-x.v).slice(0,3);
+  const max = Math.max(...cells.map(c=>c.v));
   const wrap = el("div","scores");
   wrap.dataset.testid = "exact-score-matrix";
   const [h,a] = game.teams.map(short);
@@ -240,5 +241,8 @@ const note = () => el("p","intel-note",
   "Os valores 1X2, mais de 2,5 golos e ambas marcam vêm da edição congelada. Os outros mercados e os resultados exatos derivam dos golos esperados que reproduzem esses valores. A confiança encolhe a probabilidade quando o jogo está distante, os modelos divergem ou falta histórico. Nenhum modelo garante o resultado.");
 
 export const summaryParts = game => game.insight ? [meter(game),safeBlock(game)] : [];
-export const goalParts = game => game.insight ? [expected(game),scores(game),ladder(game)] : [];
+export const goalParts = game => {
+  const rates=game.insight?.rates || game.longRange?.rates;
+  return rates ? [expected(game,rates),scores(game,rates),...(game.insight ? [ladder(game)] : [])] : [];
+};
 export const methodParts = game => game.insight ? [reliability(game),note()] : [];
