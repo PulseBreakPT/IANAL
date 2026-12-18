@@ -79,8 +79,8 @@ function version(v){
   const result=document.createElement("span");
   result.textContent=v.probabilities["1x2"].map(p=>pct.format(p/1000)).join(" / ");
   const info=document.createElement("small");
-  info.className="muted";
-  info.textContent=" · "+fmt.format(date(v.issued_at))+(safeText(v.model)?" · "+v.model:"");
+  info.className="muted audit-version-meta";
+  info.textContent=fmt.format(date(v.issued_at))+(safeText(v.model)?" · "+v.model:"");
   result.append(info);
   return result;
 }

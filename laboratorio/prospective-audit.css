@@ -1,0 +1,5 @@
+/* Each version includes date, time and model; don't inherit odds-table nowrap. */
+#audit-table:not(.stacked) table { table-layout:fixed }
+#audit-table:not(.stacked) :is(td,th):nth-child(n) { min-width:0; white-space:normal; overflow-wrap:anywhere }
+#audit-table:not(.stacked) td:nth-child(2) { padding-left:clamp(.45rem,.77vw,1.15rem) }
+#audit-table .audit-version-meta { display:block; line-height:1.35; overflow-wrap:anywhere }
