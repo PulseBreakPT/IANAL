@@ -1,0 +1,59 @@
+{
+  "mode": "offline-retrospective",
+  "penaltyblog_version": "1.13.2",
+  "production_promotion": false,
+  "scores": {
+    "ianal_independent": {
+      "accuracy": 0.5454545454545454,
+      "brier": 0.5573552911634774,
+      "games": 121,
+      "log_loss": 0.9419206777112812
+    },
+    "penaltyblog_bivariate": {
+      "accuracy": 0.5619834710743802,
+      "brier": 0.5586516471311264,
+      "games": 121,
+      "log_loss": 0.9455557884086718
+    },
+    "penaltyblog_independent": {
+      "accuracy": 0.5619834710743802,
+      "brier": 0.5581907698686784,
+      "games": 121,
+      "log_loss": 0.9445466898068706
+    }
+  },
+  "sources": [
+    {
+      "license": "CC0-1.0",
+      "season": "2024-25",
+      "sha256": "204a047e80abae556e9aed6afede82335d93866a49b479f585313ae5e7a9ecff",
+      "url": "https://github.com/openfootball/football.json/blob/254520874b77d916d77ce64888e7889963b4efc6/2024-25/pt.1.json"
+    },
+    {
+      "license": "CC0-1.0",
+      "season": "2025-26",
+      "sha256": "c35c7b249ce7f3eb21c543d89ca32a3654cb218ed79c22ce6a9765fead5334da",
+      "url": "https://github.com/openfootball/football.json/blob/254520874b77d916d77ce64888e7889963b4efc6/2025-26/pt.1.json"
+    }
+  ],
+  "test_start": "2026-02-01T00:00:00+00:00",
+  "training_matches_per_refit": [
+    468,
+    469,
+    476,
+    486,
+    494,
+    504,
+    510,
+    523,
+    531,
+    540,
+    549,
+    557,
+    566,
+    576,
+    584
+  ],
+  "training_policy": "First prediction of each ISO week: refit on results strictly available before that cutoff. IANAL replay updates at each cutoff.",
+  "weeks": 15
+}
