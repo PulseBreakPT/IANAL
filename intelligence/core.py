@@ -117,13 +117,18 @@ class Baselines:
         total = ratio + 1 + draw_weight
         return dict(zip(CLASSES, (ratio / total, draw_weight / total, 1 / total)))
 
-    def predict(self, m):
+    def score_rates(self, m):
+        """Expected goal counts for the existing independent Poisson model."""
         hbase = self.smooth(self.hg, self.n, 1.45, 24)
         abase = self.smooth(self.ag, self.n, 1.15, 24)
         hn, hf, hc = self.home[m.home]
         an, af, ac = self.away[m.away]
         h = self.smooth(hf, hn, hbase) * self.smooth(ac, an, hbase) / hbase
         a = self.smooth(af, an, abase) * self.smooth(hc, hn, abase) / abase
+        return h, a
+
+    def predict(self, m):
+        h, a = self.score_rates(m)
         prior = {k: (self.class_counts[k]+1)/(self.n+3) for k in CLASSES}
         return {"frequencia": {"1x2": prior},
                 "elo_davidson": {"1x2": self.ratings(m)},
