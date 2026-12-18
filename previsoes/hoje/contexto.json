@@ -9,8 +9,14 @@
       "counterEvidence": "O Bayern confirmou a suspensão de Kimmich e as ausências de Kane, Neuer e Musiala. Do lado do Werder, o capitão Marco Friedl também está suspenso.",
       "watch": "Confirmar os onzes e quem assume a criação no meio-campo do Bayern. O modelo atual não mede estas ausências.",
       "sources": [
-        {"label":"Bayern · antevisão e conferência","url":"https://fcbayern.com/en/news/matchpreviews/2026/12/preview-bayern-vs.-werder-bremen-bundesliga-md14"},
-        {"label":"Bundesliga · ficha oficial","url":"https://www.bundesliga.com/en/bundesliga/matchday/2026-2027/14/fc-bayern-muenchen-vs-sv-werder-bremen/liveticker/"}
+        {
+          "label": "Bayern · antevisão e conferência",
+          "url": "https://fcbayern.com/en/news/matchpreviews/2026/12/preview-bayern-vs.-werder-bremen-bundesliga-md14"
+        },
+        {
+          "label": "Bundesliga · ficha oficial",
+          "url": "https://www.bundesliga.com/en/bundesliga/matchday/2026-2027/14/fc-bayern-muenchen-vs-sv-werder-bremen/liveticker/"
+        }
       ]
     },
     {
@@ -21,8 +27,14 @@
       "counterEvidence": "Na antevisão do Osnabrück, a equipa visitante cedeu 15 grandes ocasiões, contra 30 do Nürnberg. O Nürnberg também sofreu nove golos de bola parada.",
       "watch": "O melhor marcador do Nürnberg, Mohamed Ali Zoma, continua indisponível, segundo a antevisão visitante. Confirmar no onze quem assume esse papel.",
       "sources": [
-        {"label":"Nürnberg · análise do jogo","url":"https://www.fcn.de/en/news/artikel/spieltagscheck-ein-entscheidender-unterschied/"},
-        {"label":"Osnabrück · antevisão","url":"https://www.vfl.de/news/vorbericht-fcnosn"}
+        {
+          "label": "Nürnberg · análise do jogo",
+          "url": "https://www.fcn.de/en/news/artikel/spieltagscheck-ein-entscheidender-unterschied/"
+        },
+        {
+          "label": "Osnabrück · antevisão",
+          "url": "https://www.vfl.de/news/vorbericht-fcnosn"
+        }
       ]
     },
     {
@@ -33,7 +45,10 @@
       "counterEvidence": "O Kiel chega ao jogo três pontos e dois lugares acima do Cottbus, que venceu apenas uma vez nas últimas nove jornadas.",
       "watch": "Confirmar as equipas iniciais. A forma fora do Kiel e a sequência recente do Cottbus não apontam necessariamente na mesma direção.",
       "sources": [
-        {"label":"Holstein Kiel · antevisão","url":"https://www.holstein-kiel.de/news-profis/stoerche-peilen-in-cottbus-erfolgreichen-jahresabschluss-an/"}
+        {
+          "label": "Holstein Kiel · antevisão",
+          "url": "https://www.holstein-kiel.de/news-profis/stoerche-peilen-in-cottbus-erfolgreichen-jahresabschluss-an/"
+        }
       ]
     },
     {
@@ -44,7 +59,10 @@
       "counterEvidence": "O Waldhof Mannheim mudou recentemente de treinador. Asif Saric iniciou a passagem interina com uma vitória por 1–0 sobre o Regensburg. Um jogo não demonstra uma recuperação sustentada.",
       "watch": "O onze e a disposição inicial do Mannheim podem dar informação que a sequência anterior à mudança de treinador não capta.",
       "sources": [
-        {"label":"Viktoria Köln · antevisão","url":"https://viktoria1904.de/das-duell-der-drittliga-dinos-zum-abschluss-des-jahres/"}
+        {
+          "label": "Viktoria Köln · antevisão",
+          "url": "https://viktoria1904.de/das-duell-der-drittliga-dinos-zum-abschluss-des-jahres/"
+        }
       ]
     },
     {
@@ -62,6 +80,78 @@
         {
           "label": "NH Nieuws · situação do plantel do Telstar",
           "url": "https://www.nhnieuws.nl/nieuws/366582/zonder-owusu-leeft-telstar-toe-naar-willem-ii-moeten-winnen-om-de-aansluiting-te-vinden"
+        }
+      ]
+    },
+    {
+      "id": "en.1/ol/86686",
+      "kickoff": "2026-12-19T15:00:00+00:00",
+      "reviewed_at": "2026-12-18T15:04:55+00:00",
+      "evidence": "O Manchester City venceu os últimos 17 jogos caseiros da Premier League frente a equipas recém-promovidas. É um registo histórico, não uma medida da força atual do Hull.",
+      "counterEvidence": "O Hull subiu ao sexto lugar com quatro vitórias em cinco jornadas, incluindo 2–0 frente ao Tottenham. A antevisão do City salienta o perigo do Hull nas transições.",
+      "watch": "Ver se o onze do City oferece proteção atrás da bola e se o Hull mantém as suas saídas rápidas; o modelo não mede este encaixe tático.",
+      "sources": [
+        {
+          "label": "Premier League · análise da jornada",
+          "url": "https://www.premierleague.com/en/news/4797095/ten-key-questions-for-matchweek-16s-fixtures"
+        },
+        {
+          "label": "Manchester City · antevisão",
+          "url": "https://www.mancity.com/news/mens/city-v-hull-match-preview-pl-19-dec-63932956"
+        }
+      ]
+    },
+    {
+      "id": "en.1/ol/86685",
+      "kickoff": "2026-12-19T17:30:00+00:00",
+      "reviewed_at": "2026-12-18T15:04:55+00:00",
+      "evidence": "O Tottenham sofreu apenas sete golos nas últimas dez jornadas da Premier League. O Liverpool já ficou em branco em quatro jogos caseiros desta edição.",
+      "counterEvidence": "A solidez defensiva recente dos Spurs não resolve o ataque: Marmoush e Solanke somam três golos na liga em 19 titularidades combinadas, segundo a Premier League.",
+      "watch": "Aguardar os onzes para ver como cada equipa procura resolver as dificuldades de finalização. Os registos citados referem-se à liga, não a jogos de taça.",
+      "sources": [
+        {
+          "label": "Premier League · análise da jornada",
+          "url": "https://www.premierleague.com/en/news/4797095/ten-key-questions-for-matchweek-16s-fixtures"
+        },
+        {
+          "label": "Tottenham · horário oficial",
+          "url": "https://www.tottenhamhotspur.com/news/1179123/"
+        }
+      ]
+    },
+    {
+      "id": "de.1/ol/83275",
+      "kickoff": "2026-12-19T14:30:00+00:00",
+      "reviewed_at": "2026-12-18T15:04:55+00:00",
+      "evidence": "O Leverkusen venceu as últimas cinco jornadas da Bundesliga, a sua maior série de vitórias na competição em quase dois anos.",
+      "counterEvidence": "O Frankfurt não perde há oito jogos em todas as competições, seis deles na Bundesliga. As duas sequências não correspondem exatamente às mesmas competições.",
+      "watch": "Confirmar o onze: Facundo Medina pode jogar na liga após o recurso à suspensão, mas estar elegível não confirma a titularidade.",
+      "sources": [
+        {
+          "label": "Bundesliga · análise da jornada",
+          "url": "https://www.bundesliga.com/en/bundesliga/news/blockbuster-final-weekend-leipzig-dortmund-leverkusen-frankfurt-freiburg-stuttgart-40435"
+        },
+        {
+          "label": "Bundesliga · situação de Medina",
+          "url": "https://www.bundesliga.com/de/bundesliga/news/bayer-04-leverkusen-facundo-medina-sperre-tatlichkeit-dfb-pokal-einspruch-reduzierung-40420/"
+        }
+      ]
+    },
+    {
+      "id": "de.1/ol/83274",
+      "kickoff": "2026-12-19T17:30:00+00:00",
+      "reviewed_at": "2026-12-18T15:04:55+00:00",
+      "evidence": "O Leipzig marcou 36 golos na Bundesliga, 24 deles em seis jogos caseiros. É o melhor ataque da competição à entrada da jornada.",
+      "counterEvidence": "O Dortmund está invicto em seis deslocações e sofreu só 11 golos em 13 jornadas, o melhor registo defensivo. A Bundesliga indica que Gregor Kobel falha o jogo por lesão.",
+      "watch": "Aguardar o onze do Dortmund, em especial a baliza e o meio-campo: a Bundesliga indica Nmecha como suspenso. O modelo não ajusta as probabilidades a estas ausências.",
+      "sources": [
+        {
+          "label": "Bundesliga · ataque e defesa",
+          "url": "https://www.bundesliga.com/de/bundesliga/news/topspiel-rb-leipzig-borussia-dortmund-bvb-gegensatze-offensive-defensive-40436"
+        },
+        {
+          "label": "Bundesliga · informação de plantéis",
+          "url": "https://www.bundesliga.com/en/bundesliga/news/team-news-line-ups-2026-27-bayern-dortmund-fantasy-20707"
         }
       ]
     }
