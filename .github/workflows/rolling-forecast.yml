@@ -1,7 +1,12 @@
 name: IANAL · Próximos quatro dias
 on:
   schedule:
-    - cron: '7,37 * * * *'
+    # Dez arranques por hora, evitando o início da hora.
+    - cron: '1,7,13,19,25,31,37,43,49,55 * * * *'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/rolling-forecast.yml'
   workflow_dispatch:
 
 permissions: {}
