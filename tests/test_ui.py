@@ -236,7 +236,7 @@ class InterfaceTests(unittest.TestCase):
                 self.assertIn("Sem jogos", self.js("return $('#edition-count').textContent"))
                 self.js("$('#edition-reset').click()")
                 self.assertIn("de 500", self.js("return $('#edition-count').textContent"))
-                self.assertEqual(self.js("return document.documentElement.scrollWidth-innerWidth"), 0)
+                self.assertLessEqual(self.js("return document.documentElement.scrollWidth-document.documentElement.clientWidth"), 0)
 
     def test_rolling_prediction_details_layout(self):
         for width in (320,390,768,1440):
