@@ -40,9 +40,33 @@
     </div>
   </section>
   <nav class="tabs" aria-label="Secções do laboratório">
-    <a href="#modelos">Modelos</a><a href="#confianca">Confiança</a><a href="#calibracao">Calibração</a><a href="#arquivo">Arquivo</a><a href="#fontes">Fontes</a>
+    <a href="#prospetivo">Registo pré-jogo</a><a href="#modelos">Modelos</a><a href="#confianca">Confiança</a><a href="#calibracao">Calibração</a><a href="#arquivo">Arquivo</a><a href="#fontes">Fontes</a>
   </nav>
 <noscript><p>O painel interativo precisa de JavaScript. Podes abrir <a href="../data/lab-pt.json">os dados completos</a>.</p></noscript>
+<section id="prospetivo" class="panel prose" aria-labelledby="audit-title">
+<h2 id="audit-title">Registo público pré-jogo</h2>
+<p>Este registo guarda a primeira e a última previsão publicadas antes do jogo. É independente do replay histórico abaixo. Uma previsão sem resultado oficial identificado não entra nas métricas.</p>
+<p id="audit-fresh" role="status">A verificar a frescura do painel…</p>
+<p id="audit-status" role="status">A verificar o registo pré-jogo…</p>
+<details id="audit-sources" hidden>
+<summary>Estado e última recolha por fonte</summary>
+<ul id="audit-source-list"></ul>
+<p class="muted">A hora de recolha não prova que o fornecedor publicou dados novos nessa altura.</p>
+</details>
+<div id="audit-controls" class="controls" hidden>
+<label>Competição <select id="audit-league"><option value="">Todas</option></select></label>
+<label>Resultado <select id="audit-state"><option value="">Todos</option><option value="resolved">Concluídos</option><option value="pending">Sem resultado</option></select></label>
+</div>
+<p id="audit-count" role="status" hidden></p>
+<div id="audit-metrics" class="table-wrap" aria-label="Métricas da primeira e última previsão" role="region" tabindex="0" hidden>
+<table><thead><tr><th scope="col">Versão</th><th scope="col">Jogos avaliados</th><th scope="col">Acerto 1X2</th><th scope="col">Brier ↓</th><th scope="col">Log loss ↓</th></tr></thead><tbody id="audit-metric-rows"></tbody></table>
+</div>
+<div id="audit-table" class="table-wrap forecast all-games" role="region" aria-label="Previsões e resultados públicos" tabindex="0" hidden>
+<table><thead><tr><th scope="col">Início (Lisboa)</th><th scope="col">Jogo</th><th scope="col">Competição</th><th scope="col">Primeira · 1X2</th><th scope="col">Última · 1X2</th><th scope="col">Resultado</th></tr></thead><tbody id="audit-rows"></tbody></table>
+</div>
+<button type="button" class="btn" id="audit-more" hidden>Mostrar mais jogos</button>
+<p><a id="audit-download" hidden>Consultar dados do registo</a><span id="audit-fresh-divider" hidden> · </span><a href="../previsoes/hoje/">Abrir o calendário dos quatro dias</a></p>
+</section>
 <section id="modelos" class="panel metrics" aria-labelledby="arena-title" hidden>
 <h2 id="arena-title">Comparação de modelos</h2>
 <div class="switch metric-switch" role="group" aria-label="Métrica do gráfico">
@@ -66,8 +90,8 @@
 <p class="muted">Aplicámos ao arquivo as mesmas regras usadas nas previsões: o nível de confiança, a escolha mais segura e o consenso dos três modelos. Para cada nível, compara o acerto estimado com o acerto real. A linha fina indica o intervalo de Wilson a 95%.</p>
 <div class="cal-key"><span>Acerto estimado</span><span>Acerto real</span></div>
 <div id="tier-plot" class="tier-plot" role="list" aria-label="Acerto por nível de confiança"></div>
-<h3 class="coverage-title">Quanto mais seletivo, maior o acerto</h3>
-<p class="muted">Ordenámos os 121 jogos pela força da previsão e medimos o acerto quando só se aceita uma parte deles. É esta troca, e não uma fórmula infalível, que permite chegar perto dos 100%: jogar menos jogos, mas os mais claros.</p>
+<h3 class="coverage-title">Como a seleção afeta a cobertura e o acerto</h3>
+<p class="muted">Ordenámos os 121 jogos pela força da previsão e medimos o acerto quando só se aceita uma parte deles. Uma seleção menor pode parecer mais precisa nesta amostra, mas reduz a cobertura e aumenta a incerteza. Isto não demonstra a mesma precisão em jogos futuros.</p>
 <div class="cal-key coverage-key"><span>Resultado final (1X2)</span><span>Escolha mais segura</span></div>
 <div id="coverage-plot" class="coverage-plot" role="list" aria-label="Acerto por percentagem de jogos aceites" data-testid="coverage-plot"></div>
 <div class="trust-grid">
@@ -124,5 +148,6 @@
   <a href="https://github.com/PulseBreakPT/IANAL">Projeto no GitHub <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg?v=pt-5#arrow"/></svg></a>
 </footer>
 <script type="module" src="lab.js?v=pt-5"></script>
+<script type="module" src="prospective-audit.js?v=1"></script>
 </body>
 </html>
