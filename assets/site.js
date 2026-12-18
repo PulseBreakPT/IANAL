@@ -8,6 +8,7 @@ const pages = [
   ["next", "calendar", "Próximos jogos", "Hoje, amanhã e os dois dias seguintes", "previsoes/hoje/", "jornada"],
   ["portugal", "trophy", "Liga Portugal", "Jornada 15 · Os nove jogos", "previsoes/", "jornada"],
   ["archive", "chart", "Todos os jogos", "299 jogos, cinco ligas, filtros e confiança", "previsoes/299/", "ligas"],
+  ["extended", "calendar", "500 jogos", "Quatro ligas · Edição de longo prazo", "previsoes/500/", "ligas"],
   ["lab", "flask", "Acerto do modelo", "Quanto acertámos em jogos já disputados", "laboratorio/", "laboratorio"]
 ].map(([key,symbol,title,info,path,art]) => {
   const url = new URL(path, root);
