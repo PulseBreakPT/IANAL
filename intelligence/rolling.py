@@ -384,7 +384,7 @@ def generate(now, previous=None, leagues=LEAGUES, fetch=read_url, official_pt=No
                                 model.observe(h)
                             challenger = DixonColes().fit(history, now)
                         p, details = probabilities(model, challenger, g, counts)
-                        latest = {'issued_at': timestamp(now), 'kickoff': at, 'fingerprint': fingerprint,
+                        latest = {'model': VERSION, 'issued_at': timestamp(now), 'kickoff': at, 'fingerprint': fingerprint,
                                   'probabilities': p, 'details': details, 'model': VERSION}
                         entry.setdefault('first', latest)
                         entry['latest'] = latest

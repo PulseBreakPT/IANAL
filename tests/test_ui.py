@@ -16,6 +16,33 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class StaticFiles(SimpleHTTPRequestHandler):
     def do_GET(self):
+        if self.path == "/laboratorio/?fixture=prospective-registry":
+            script = """
+<script>
+const stamp=(hours)=>new Date(Date.now()+hours*3600000).toISOString();
+const p=(hours, values)=>({issued_at:stamp(hours),model:"Poisson teste",probabilities:{"1x2":values}});
+const g={id:"reg-1",competition:"Liga Alpha",home:"Clube A",away:"Clube B",kickoff:stamp(-2),
+  first:p(-6,[400,200,400]),latest:p(-3,[600,200,200]),result:[1,0]};
+const audit={version:1,generated_at:stamp(-1),games:[g,
+  {...g,id:"reg-2",competition:"Liga Beta",kickoff:stamp(2),result:null},
+  {...g,id:"reg-3",latest:p(-1,[600,200,200])}]};
+const rolling={version:1,generated_at:stamp(-3),days:[{games:[{probabilities:g.first.probabilities},{}]}],
+  sources:[{label:"Liga Alpha · fonte teste",state:"ok",fetched_at:stamp(-3)}]};
+const fetchOriginal=window.fetch;
+window.fetch=(url,...args)=>{
+  if(String(url).endsWith("/audit-v1.json"))return Promise.resolve(new Response(JSON.stringify(audit)));
+  if(String(url).endsWith("/rolling.json"))return Promise.resolve(new Response(JSON.stringify(rolling)));
+  return fetchOriginal.call(window,url,...args);
+};
+</script>
+"""
+            page = (ROOT / "laboratorio/index.html").read_text().replace("<head>", "<head>"+script).encode()
+            self.send_response(200)
+            self.send_header("Content-Type","text/html; charset=utf-8")
+            self.send_header("Content-Length",str(len(page)))
+            self.end_headers()
+            self.wfile.write(page)
+            return
         if self.path != "/previsoes/hoje/?fixture=formatted-details":
             return super().do_GET()
         fixture = """
@@ -371,6 +398,24 @@ class InterfaceTests(unittest.TestCase):
         self.js("$('#reset').click(); $('#search').value='SLB'; $('#search').dispatchEvent(new Event('input'))")
         self.assertEqual(self.js("return $('#results').rows.length"),1)
         self.assertIn("Benfica",self.js("return $('#results').textContent"))
+
+    def test_public_prospective_registry(self):
+        self.size(390)
+        self.navigate("laboratorio/?fixture=prospective-registry", "$('#audit-rows tr') && $('#audit-source-list li')")
+        self.assertIn("edição desatualizada", self.js("return $('#audit-fresh').textContent"))
+        self.assertIn("1 de 2 jogos", self.js("return $('#audit-fresh').textContent"))
+        self.assertIn("1 jogo excluído por falta de duas previsões válidas", self.js("return $('#audit-status').textContent"))
+        self.assertEqual(self.js("return $('#audit-rows').rows.length"), 2)
+        self.assertEqual(self.js("return [...$('#audit-metric-rows').rows].map(r=>r.cells[1].textContent)"),["1","1"])
+        self.assertEqual(self.js("return [...$('#audit-metric-rows').rows].map(r=>r.cells[3].textContent)"),["0,560","0,240"])
+        self.js("$('#audit-league').value='Liga Beta'; $('#audit-league').dispatchEvent(new Event('change'))")
+        self.assertEqual(self.js("return $('#audit-rows').rows.length"), 1)
+        self.assertEqual(self.js("return [...$('#audit-metric-rows').rows].map(r=>r.cells[1].textContent)"),["0","0"])
+        self.assertLessEqual(self.js("return document.documentElement.scrollWidth-document.documentElement.clientWidth"),0)
+        self.size(1440)
+        self.wait("innerWidth===1440 && !$('#audit-table').classList.contains('stacked')")
+        self.js("$('#audit-league').value=''; $('#audit-league').dispatchEvent(new Event('change'))")
+        self.assertLessEqual(self.js("return $('#audit-table').scrollWidth-$('#audit-table').clientWidth"),0)
 
     def test_laboratory_charts(self):
         self.size(360)
