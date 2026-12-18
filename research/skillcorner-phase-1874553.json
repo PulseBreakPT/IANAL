@@ -1,0 +1,31 @@
+{
+  "attribution": "SkillCorner Open Data",
+  "input_sha256": "e70054b64202a3f318b7208edec9a329da1f4cfcafeeb72ae197176c4a043a8c",
+  "license": "MIT",
+  "matches": 1,
+  "mode": "offline-historical",
+  "notes": "Phase rows and summed phase durations, not an estimate of exclusive possession time.",
+  "pack": "skillcorner",
+  "phase_seconds_by_type": {
+    "build_up": 455.5,
+    "chaotic": 308.5,
+    "create": 1355.0,
+    "direct": 100.1,
+    "finish": 805.0,
+    "quick_break": 45.0,
+    "set_play": 122.8,
+    "transition": 84.6
+  },
+  "phase_type_counts": {
+    "build_up": 55,
+    "chaotic": 87,
+    "create": 140,
+    "direct": 32,
+    "finish": 82,
+    "quick_break": 5,
+    "set_play": 15,
+    "transition": 7
+  },
+  "phases": 423,
+  "source": "https://github.com/SkillCorner/opendata/tree/4340d274572876239c154c90bc507a9b3250a656"
+}
