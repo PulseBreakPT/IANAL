@@ -46,6 +46,24 @@
       "sources": [
         {"label":"Viktoria Köln · antevisão","url":"https://viktoria1904.de/das-duell-der-drittliga-dinos-zum-abschluss-des-jahres/"}
       ]
+    },
+    {
+      "id": "nl.1/ol/88961",
+      "kickoff": "2026-12-18T19:00:00+00:00",
+      "reviewed_at": "2026-12-18T12:37:00+00:00",
+      "evidence": "O Telstar parte com três pontos de vantagem sobre o último classificado, Willem II. Venceu o último confronto entre ambos, no play-off de promoção de 2025, mas essa eliminatória não é diretamente comparável com esta jornada.",
+      "counterEvidence": "O Willem II não sofreu golos nos últimos dois jogos. A NH Nieuws reporta que Tyrone Owusu e Gabi Caschili ainda estão lesionados no Telstar.",
+      "watch": "Confirmar se Sem Valk, Jelani Seedorf e Emirhan Demircan regressam à convocatória depois de retomarem os treinos. O modelo não incorpora as ausências nem os regressos.",
+      "sources": [
+        {
+          "label": "Eredivisie · antevisão da jornada 17",
+          "url": "https://eredivisie.nl/nieuws/vooruitblik-speelronde-17-nog-een-keer-pieken-voor-de-kerst/"
+        },
+        {
+          "label": "NH Nieuws · situação do plantel do Telstar",
+          "url": "https://www.nhnieuws.nl/nieuws/366582/zonder-owusu-leeft-telstar-toe-naar-willem-ii-moeten-winnen-om-de-aansluiting-te-vinden"
+        }
+      ]
     }
   ]
 }
