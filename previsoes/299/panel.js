@@ -1,6 +1,6 @@
-import {leagues, clean, matchesTeam, date, pct, forecasts, labelRow} from "../../assets/games.js?v=pt-3";
-import {country, linkRow} from "../../assets/fixtures.js";
-import {makeCalendar, gameDay} from "../../assets/calendar.js";
+import {leagues, clean, matchesTeam, date, pct, forecasts, labelRow} from "../../assets/games.js?v=pt-4";
+import {country, linkRow} from "../../assets/fixtures.js?v=pt-4";
+import {makeCalendar, gameDay} from "../../assets/calendar.js?v=pt-4";
 
 const $ = id => document.getElementById(id);
 const outcomes = {casa:"Casa",empate:"Empate",fora:"Fora"};

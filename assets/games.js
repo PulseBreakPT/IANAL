@@ -20,7 +20,7 @@ export function matchesTeam(game, query) {
 }
 export const date = new Intl.DateTimeFormat("pt-PT",{timeZone:"Europe/Lisbon",dateStyle:"short"});
 export const pct = new Intl.NumberFormat("pt-PT",{style:"percent",maximumFractionDigits:1});
-export const icon = id => `<svg class="icon" aria-hidden="true"><use href="${root}assets/icons.svg#${id}"/></svg>`;
+export const icon = id => `<svg class="icon" aria-hidden="true"><use href="${root}assets/icons.svg?v=pt-4#${id}"/></svg>`;
 
 let loading;
 export function forecasts() {

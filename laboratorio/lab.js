@@ -1,5 +1,5 @@
 import {drawModels, drawBins} from "./graphs.js";
-import { labelRow } from "../assets/games.js?v=pt-3";
+import { labelRow } from "../assets/games.js?v=pt-4";
 const $ = id => document.getElementById(id);
 const names = {frequencia:"Frequência", elo_davidson:"Elo-Davidson",
   poisson_independente:"Poisson independente", dixon_coles:"Dixon–Coles"};

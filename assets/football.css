@@ -16,29 +16,58 @@
     color:var(--green); background:white; border:1px solid var(--line); font-size:.74rem; line-height:1.7;
   }
 }
-.premiere.home { margin-bottom:clamp(2rem,3.8vw,4.7rem) }
-.front-cover {
-  grid-area:poster; position:relative; isolation:isolate; display:block; min-width:0;
-  border-radius:var(--radius); max-width:100%; width:100%; margin-inline:auto;
-  color:white; background:var(--forest); text-decoration:none;
-  box-shadow:0 20px 46px -22px #56380557,0 1px 3px #35351e14;
+/* A ilustração ocupa a capa até à margem. O recorte não passa sobre a bola. */
+.premiere.home {
+  position:relative; isolation:isolate; overflow:hidden; padding:0; gap:0;
+  background:linear-gradient(115deg,#f1f8eb,#fff6de 44%,#ffeed5);
+  margin:clamp(1.35rem,2.4vw,2.9rem) auto clamp(2.1rem,3.55vw,4.2rem);
+  box-shadow:0 18px 48px -36px #35461370; border-radius:calc(var(--radius) * 1.25);
 }
-.front-cover .poster { box-shadow:none; width:100%; max-width:none }
-.front-cover::before,.front-cover::after { content:""; position:absolute; pointer-events:none; border-radius:inherit }
-.front-cover::before {
-  inset:1.25% -.6% -1.35% 1.15%; z-index:-1; transform:rotate(1.45deg);
-  background:linear-gradient(110deg,var(--green) 31%,var(--gold) 31% 39%,var(--red) 39%);
-  opacity:.88; transition:transform .4s var(--ease);
+.home::before,.home::after { content:""; position:absolute; pointer-events:none; inset:0 }
+.home::before {
+  background:radial-gradient(#004b3629 .78px,transparent 1px) 0 0/5px 5px;
+  mask-image:radial-gradient(ellipse at 30% 0%,black,transparent 44%),
+             radial-gradient(ellipse at left bottom,black,transparent 25%);
+  z-index:-1;
+}
+.home::after { border:1px solid #12311b13; border-radius:inherit }
+.home .copy { position:relative; min-width:0 }
+.front-cover { grid-area:poster; position:relative; align-self:stretch; display:block; width:100%; min-width:0; color:white; text-decoration:none }
+.front-cover:focus-visible { outline:none }
+.front-cover:focus-visible .cover-link { outline:3px solid white; outline-offset:3px }
+.front-cover .poster {
+  position:absolute; inset:0; width:100%; max-width:none; height:100%; border-radius:0;
+  object-fit:cover; object-position:32% 38%; box-shadow:none;
 }
 .front-cover::after {
-  inset:0; box-shadow:inset 0 0 0 1px #07372317;
-  background:linear-gradient(16deg,#001f14bb,transparent 37%);
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(ellipse at bottom right,#002a1b80,transparent 49%);
 }
 .cover-link {
-  position:absolute; bottom:5%; left:3.1%; z-index:1; display:flex; align-items:center;
-  gap:.85rem; background:#063b2be3; padding:.7rem 1rem; border:1px solid #ffffff4d;
-  border-radius:1rem; font-size:.83rem; font-weight:500; line-height:1.25;
+  position:absolute; right:4%; bottom:6%; z-index:1; display:flex; align-items:center;
+  gap:.85rem; background:#073a29e8; padding:.78rem 1rem; border:1px solid #ffffff5e;
+  border-radius:1rem; font-size:.8rem; font-weight:500; line-height:1.25;
   -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px);
+}
+@media (min-width:700px) {
+  .premiere.home { grid-template-columns:minmax(0,39fr) minmax(0,61fr); min-height:clamp(19.5rem,29.3vw,33rem) }
+  .premiere.home .copy { padding:clamp(1.75rem,2.3vw,2.65rem) 0 clamp(1.75rem,2.3vw,2.65rem) clamp(1.35rem,3.25vw,3.9rem) }
+  .premiere.home h1 { font-size:clamp(4.5rem,8.35vw,9.3rem); margin-top:1.1rem }
+  .front-cover .poster {
+    clip-path:polygon(11% 0,100% 0,100% 100%,0 100%,1.4% 91%,.4% 92%,3.2% 78%,1% 81%,3.4% 68%,
+      1.8% 72%,3.8% 58%,1% 65%,3.5% 48%,2.6% 49%,4% 40%,2.6% 42%,4.5% 26%,3.5% 29%,
+      6.8% 14%,6.3% 21%,8.6% 6%,8.2% 11%);
+  }
+  .front-cover::before {
+    content:""; position:absolute; inset:0; background:linear-gradient(#005c3e 28%,#edb82d 28% 42%,#c82432 42%);
+    clip-path:polygon(9% 0,10.5% 0,5% 26%,3.5% 30%,6.6% 10%,6.4% 14%,8% 3%,8% 5%,9% 0,
+      3% 45%,2% 51%,1% 58%,2.8% 41%,1% 44%,3.3% 34%);
+  }
+  .home .cta { margin-top:clamp(1rem,1.65vw,2rem); gap:.7rem }
+}
+@media (min-width:941px) and (max-width:1240px) {
+  .home .cta .btn { padding-inline:1.02rem; font-size:.88rem }
+  .home .lead { font-size:.96rem }
 }
 .cover-link b { display:block; font-size:1.08rem; margin-top:.12rem }
 .cover-link .icon:first-child { color:#ffda69; width:1.65rem; height:1.65rem }
@@ -49,7 +78,7 @@
   background:var(--gold); transform:rotate(-3deg) skewX(-15deg);
   clip-path:polygon(0 60%,9% 31%,53% 10%,97% 20%,100% 42%,87% 45%,96% 58%,51% 59%,9% 91%,19% 73%);
 }
-.home .lead { max-width:38ch; margin-top:clamp(1.25rem,1.8vw,2.1rem) }
+.home .lead { max-width:35ch; margin-top:clamp(1.1rem,1.55vw,1.85rem) }
 .inside { margin-bottom:clamp(1.9rem,3.15vw,4rem) }
 .inside .lead { margin-top:1rem }
 .crumbs a { display:inline-flex; align-items:center; min-height:2.1rem }
@@ -71,7 +100,6 @@
   .inside .text-link,.inside #status { margin-top:.45rem }
 }
 @media (max-width:940px) {
-  .front-cover { max-width:38rem }
   .home .eyebrow { display:none }
   .home h1 strong { margin-inline:auto }
   .home h1 { margin-top:.45rem }
@@ -93,7 +121,13 @@
   }
   .premiere .copy { text-align:left }
   .premiere h1 { font-size:clamp(3.4rem,7.7vw,4.8rem) }
-  .premiere.home h1 { font-size:clamp(4rem,9.5vw,5.7rem) }
+  .premiere.home { grid-template-columns:minmax(0,43fr) minmax(0,57fr); min-height:17.5rem }
+  .premiere.home .copy { padding-block:1.4rem }
+  .premiere.home h1 { font-size:clamp(4rem,9.35vw,5.5rem); margin:0 }
+  .home .cta .btn { padding-inline:.68rem; font-size:.81rem; gap:.3rem }
+  .home .cta { gap:.45rem; margin-top:1rem }
+  .home .lead { font-size:.9rem; line-height:1.44 }
+  .front-cover .poster { object-position:24% 40% }
   .premiere h1 strong,.premiere h1 em { margin-inline:0 }
   .premiere .lead { font-size:.92rem; margin:1.05rem 0 0 }
   .premiere .cta { justify-content:flex-start; gap:.4rem; flex-wrap:nowrap }
@@ -108,8 +142,18 @@
 }
 @media (max-width:699px) {
   .premiere { gap:1.6rem; padding-top:1.15rem }
-  .premiere.home { margin-bottom:2.1rem }
-  .home .lead { font-size:.92rem; margin-top:1rem; max-width:35ch }
+  .premiere.home { margin:1.1rem auto 1.85rem; grid-template-areas:"poster" "copy"; grid-template-columns:minmax(0,1fr) }
+  .home .copy { padding:.28rem .7rem 1.3rem }
+  .front-cover { aspect-ratio:1.8; margin-bottom:-.8rem }
+  .front-cover .poster {
+    object-position:center 25%;
+    clip-path:polygon(0 0,100% 0,100% 96%,88% 94%,91% 95.8%,69% 92%,73% 94%,56% 90%,60% 92%,
+      41% 89%,45% 91%,26% 88%,29% 90%,10% 86%,14% 88%,0 85%);
+  }
+  .front-cover::after { display:none }
+  .cover-link { bottom:14% }
+  .home h1 { margin-top:0 }
+  .home .lead { font-size:.92rem; line-height:1.5; margin-top:.95rem; max-width:36ch }
   .inside .lead { margin-top:.7rem }
   .home .cta { margin-top:1rem }
   .home h1 { font-size:clamp(4.1rem,17.7vw,6.3rem) }
@@ -137,7 +181,7 @@
   display:flex; overflow-x:auto; gap:.55rem; scroll-snap-type:x proximity;
   scrollbar-width:none; overscroll-behavior-x:contain; padding:.35rem; margin:-.35rem;
 }
-.competitions { margin-bottom:1.05rem }
+.competitions { min-width:0 }
 .competitions::-webkit-scrollbar,.days::-webkit-scrollbar { display:none }
 .competitions:empty { display:none }
 .competitions button {
@@ -163,7 +207,7 @@
   display:flex; align-items:center; justify-content:space-between;
 }
 .game-top { margin:.4rem -.64rem .35rem 0 }
-.game-top .game-date { text-transform:capitalize; font-size:.8rem; color:#4c645a; font-weight:500; gap:.5rem }
+.game-top .game-date { font-size:.8rem; color:#4c645a; font-weight:500; gap:.5rem }
 .match-date::first-letter { text-transform:uppercase }
 .game-top .game-date .icon { width:1.05rem; color:var(--green) }
 .teams { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:start; gap:.32rem; margin-bottom:auto }
@@ -216,7 +260,7 @@
 .verdict.picked { background:var(--mint); color:var(--forest) }
 @media (max-width:680px) {
   .section-title { margin-bottom:.75rem }
-  .competitions { margin-inline:calc(-1 * var(--gutter)); padding-inline:var(--gutter); margin-bottom:.75rem; scroll-padding-inline:var(--gutter) }
+  .competitions { scroll-padding-inline:.35rem }
   .competitions button { font-size:.8rem; padding-inline:.8rem; gap:.45rem; min-height:44px }
   .rail-foot { gap:.8rem }
   .game-action span { font-size:.8rem }
@@ -367,7 +411,7 @@
   .forecast.stacked tbody tr { padding:1rem .85rem }
 }
 @media (hover:hover) {
-  .front-cover:hover::before { transform:rotate(2.4deg) }
+  .front-cover:hover .cover-link { background:var(--forest) }
   .front-cover:hover .cover-link .icon:last-child { transform:translate(2px,-2px) rotate(-35deg) }
   .competitions button[aria-pressed=false]:hover,.date-picker button[aria-pressed=false]:hover { color:var(--forest); background:var(--mint) }
   .game:hover .game-action .icon,.open-match:hover .icon { transform:translateX(3px) }

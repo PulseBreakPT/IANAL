@@ -14,6 +14,10 @@ Escolhe uma das cinco ligas na página inicial e desliza pelos primeiros jogos. 
 
 A ficha mostra as probabilidades de vitória, empate e golos. Usa as setas para percorrer a seleção atual ou `Esc` para voltar à lista. Nos nove jogos da Liga Portugal podes comparar Poisson independente, Elo-Davidson e Dixon–Coles. A jornada arredonda os valores 1X2 a inteiros e as fichas a uma casa decimal. O laboratório permite alternar a métrica, explorar os intervalos de calibração e abrir as tabelas que servem de base aos gráficos.
 
+Os botões de grelha e lista mudam a apresentação dos jogos sem perder a competição. O menu dá acesso direto à comparação, ao arquivo e à demonstração. Na pesquisa podes filtrar por liga e abrir mais resultados em grupos de 15.
+
+Em [Frente a frente](https://pulsebreakpt.github.io/IANAL/#comparar) podes escolher dois jogos entre os 299 da edição e comparar as probabilidades na mesma escala. As barras crescem do centro para o lado do jogo a que pertencem. A ligação guarda apenas os identificadores dos dois jogos. Também podes começar por uma ficha ou, se tiveres pelo menos dois jogos guardados, pelos favoritos. A comparação usa as projeções já registadas.
+
 Os testes de interface em `tests/test_ui.py` correm com Chrome e ChromeDriver no PATH. Os restantes testes funcionam só com Python.
 
 ## Núcleo de investigação

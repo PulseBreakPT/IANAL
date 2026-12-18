@@ -69,9 +69,9 @@ class InterfaceTests(unittest.TestCase):
         self.request("/url", {"url": self.root + page})
         self.wait(ready+" && document.fonts.status==='loaded' && $('.poster').naturalWidth>0")
 
-    def size(self, width):
+    def size(self, width, height=860):
         self.request("/goog/cdp/execute", {"cmd": "Emulation.setDeviceMetricsOverride",
-            "params": {"width": width, "height": 860, "deviceScaleFactor": 1, "mobile": width <= 430}})
+            "params": {"width": width, "height": height, "deviceScaleFactor": 1, "mobile": width <= 430 or height <= 430}})
 
     def test_layout(self):
         for page, selector in [("", ".game-link"), ("laboratorio/", "#archive tr"), ("previsoes/", ".jornada .save"),
@@ -79,19 +79,25 @@ class InterfaceTests(unittest.TestCase):
             self.navigate(page, f"$('{selector}')")
             if page == "laboratorio/":
                 self.js("document.querySelectorAll('details.figures').forEach(e=>e.open=true)")
-            for width in (320, 360, 390, 430, 700, 768, 940, 941, 1024, 1100, 1348, 1366, 1440, 1920):
+            for width in (320, 360, 390, 430, 600, 700, 768, 940, 941, 1024, 1100, 1348, 1366, 1440, 1920):
                 with self.subTest(page=page, width=width):
                     self.size(width)
                     self.wait(f"innerWidth==={width}")
                     self.request("/execute/async", {"script":
                         "const done=arguments[0]; requestAnimationFrame(()=>requestAnimationFrame(()=>done(true)));", "args":[]})
                     self.assertEqual(self.js("""
-                        return [...document.querySelectorAll('html,body,h1,h2,.team,.distribution,.panel,.table-wrap,.section-title,.masthead,.btn,.mobile button,td,.metric-line,.controls,.date-picker,.game-action,#bins button,.metric-switch')]
+                        return [...document.querySelectorAll('html,body,h1,h2,.team,.distribution,.panel,.table-wrap,.section-title,.masthead,.btn,.mobile button,td,.metric-line,.controls,.date-picker,.game-action,#bins button,.metric-switch,.footer,.footer-links,.cta,.team-list,.duel-value,.duel-meta,.duel-slot,.duel-line,.change-game,.league-tools')]
                           .filter(e=>e.clientWidth && e.scrollWidth-e.clientWidth>2)
                           .map(e=>[e.className||e.tagName,e.scrollWidth-e.clientWidth,e.textContent.slice(0,40)]).slice(0,4)
                     """), [])
                     self.assertTrue(self.js("return document.fonts.check('900 40px \"Big Shoulders Display\"') && document.fonts.check('16px Lexend')"))
                     self.assertEqual(self.js("return getComputedStyle($('.mobile')).display !== 'none'"),width<=940)
+                    if not page:
+                        self.assertTrue(self.js("""
+                            const cover = $('.front-cover'), art = $('.front-cover .poster');
+                            return cover.offsetWidth >= innerWidth*.4 && art.offsetHeight>135 &&
+                              art.offsetHeight===cover.offsetHeight && !!$('.duel-line')
+                        """), "Capa ou comparação indisponível")
                     self.assertTrue(self.js("""
                         const title=$('h1 strong');
                         return title.offsetHeight < 1.3*parseFloat(getComputedStyle(title).lineHeight);
@@ -247,3 +253,79 @@ class InterfaceTests(unittest.TestCase):
         self.assertTrue(self.js("return [...$('#archive').rows].every(row=>row.cells[6].textContent.includes('Falha'))"))
         self.js("$('#cal-model').value='frequencia'; $('#cal-model').dispatchEvent(new Event('change'))")
         self.assertGreater(self.js("return $('#calibration').rows.length"),0)
+
+    def test_comparison_and_deep_links(self):
+        self.size(360)
+        self.navigate("?jogoA=pt.1%2F11507&jogoB=pt.1%2F11505#comparar", "$('.duel-line')")
+        self.assertIn("Benfica", self.js("return $('#picked-games .duel-open').textContent"))
+        self.assertIn("Porto", self.js("return $('.duel-slot:last-child .duel-open').textContent"))
+        self.assertEqual(self.js("""
+            return [...document.querySelectorAll('.duel-line .duel-value:first-child b')]
+                .map(el=>Math.round(parseFloat(el.textContent.replace(',','.'))*10))
+        """),[82,129,789,729,549])
+        self.js("$('.change-game').click()")
+        self.wait("$('#directory').open && $('.hit-game')")
+        self.js("$('.lookup input').value='Famalicão'; $('.lookup input').dispatchEvent(new Event('input'))")
+        self.assertFalse(self.js("return !!$('.hit-game')"), "Um jogo não pode ser comparado consigo próprio")
+        self.js("$('.lookup input').value='Arsenal'; $('.lookup input').dispatchEvent(new Event('input'))")
+        self.wait("$('.hit-game')")
+        self.js("$('.hit-game').click()")
+        self.wait("!$('#directory').open && document.activeElement===$('.change-game')")
+        self.assertIn("Arsenal", self.js("return $('.duel-open').textContent"))
+        self.assertTrue(self.js("""
+            const query = new URLSearchParams(location.search);
+            return query.get('jogoA').startsWith('pl/') && query.get('jogoB')==='pt.1/11505' && location.hash==='#comparar';
+        """))
+        self.request("/refresh", {})
+        self.wait("$('.duel-open')?.textContent.includes('Arsenal')")
+        self.js("$('.duel-slot:last-child .duel-open').click()")
+        self.wait("$('.match-sheet[open] .compare-link')")
+        self.assertEqual(self.js("return $('.match-sheet .position').textContent"), "2 / 2")
+        self.js("$('.match-sheet .compare-link').click()")
+        self.wait("$('.duel-open')?.textContent.includes('Porto')")
+        self.assertEqual(self.js("return $('#comparison-lines').querySelectorAll('.duel-line').length"), 5)
+
+    def test_menu_and_list_view(self):
+        self.navigate("", "$('.game-link') && $('.layout-options button')")
+        self.js("$('[data-layout=list]').click(); $('[data-league=bl1]').click()")
+        self.assertTrue(self.js("return $('#games').classList.contains('schedule') && $('#next').hidden"))
+        for width, height in [(320,640),(390,844),(600,860),(667,375),(844,390),(999,768),(1000,800),(1440,960)]:
+            with self.subTest(width=width,height=height):
+                self.size(width,height)
+                self.wait(f"innerWidth==={width}")
+                self.assertEqual(self.js("""
+                   return [...document.querySelectorAll('.team,.game-link,.game,.game-date,.game-top,.distribution,.game-action,.mobile button,.mobile a,.cta')]
+                     .filter(e=>e.clientWidth && e.scrollWidth-e.clientWidth>2)
+                     .map(e=>[e.className,e.scrollWidth-e.clientWidth,e.textContent.slice(0,40)]).slice(0,4)
+                """),[])
+                self.assertTrue(self.js("return $('.game').offsetHeight<220 && $('.front-cover').offsetHeight>135"))
+                self.js("$('.masthead [data-view=menu]').click()")
+                self.wait("$('#directory').open && $('.menu-art')?.naturalWidth>0")
+                self.assertEqual(self.js("return document.querySelectorAll('.menu-pages a').length"),4)
+                self.assertEqual(self.js("return document.querySelectorAll('.menu-tools a').length"),3)
+                self.assertTrue(self.js("""
+                    return ['#directory','#hits','.directory-bar','.menu-pages','.menu-tools'].every(s=>$(s).scrollWidth-$(s).clientWidth<=2)
+                """))
+                self.js("$('#close').click()")
+        self.js("$('[data-layout=cards]').click()")
+        self.assertTrue(self.js("return !$('#next').hidden && $('[data-league=bl1]').getAttribute('aria-pressed')==='true'"))
+        self.js("$('.masthead [data-view=search]').click(); $('.search-leagues [data-filter=pl]').click()")
+        self.wait("$('.fixture-hit')")
+        self.assertEqual(self.js("return document.querySelectorAll('.hit-game').length"),15)
+        self.js("$('#more-hits').click()")
+        self.assertEqual(self.js("return document.querySelectorAll('.hit-game').length"),30)
+        self.assertTrue(self.js("return document.activeElement===document.querySelectorAll('.hit-game')[15]"))
+
+    def test_saved_pair(self):
+        self.size(390)
+        self.navigate("", "$('.game-link')")
+        self.js("$('.mobile [data-view=saved]').click()")
+        self.wait("$('.empty-saved a')")
+        self.js("$('#close').click(); document.querySelectorAll('.game .save')[1].click(); document.querySelectorAll('.game .save')[3].click()")
+        self.js("$('.mobile [data-view=saved]').click()")
+        self.wait("$('.duel-saved')")
+        self.js("$('.duel-saved').click()")
+        self.wait("$('.duel-open')?.textContent.includes('Arouca')")
+        self.assertIn("Marítimo",self.js("return $('.duel-slot:last-child').textContent"))
+        self.js("document.querySelectorAll('.game .save[aria-pressed=true]').forEach(button=>button.click())")
+        self.assertEqual(self.js("return $('.mobile [data-view=saved]').dataset.count"),"")
