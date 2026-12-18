@@ -66,6 +66,32 @@ function matchDetails(value) {
   if (typeof value.data_quality === 'string' && value.data_quality.trim()) {
     rows.push('Qualidade dos dados: ' + value.data_quality + '.');
   }
+  const scores5 = Array.isArray(value.top5_scores) ? value.top5_scores.filter((x) => x &&
+    Number.isInteger(x.home) && x.home >= 0 && Number.isInteger(x.away) && x.away >= 0 &&
+    milli(x.probability_milli)).slice(0, 5) : [];
+  if (scores5.length) rows.push('Cinco resultados exatos mais prováveis: ' + scores5.map((x) =>
+    x.home + '–' + x.away + ' (' + pct.format(x.probability_milli / 1000) + ')').join(' · '));
+  const mass = [[value.top3_mass_milli, '3 resultados'], [value.top5_mass_milli, '5 resultados']]
+    .filter(([x]) => milli(x)).map(([x, label]) => label + ': ' + pct.format(x / 1000));
+  if (mass.length) rows.push('Probabilidade acumulada: ' + mass.join(' · '));
+  if (Array.isArray(value.draw_scores_milli) && value.draw_scores_milli.length === 4 && value.draw_scores_milli.every(milli)) {
+    rows.push('Probabilidade de empate por resultado: ' + ['0–0', '1–1', '2–2', 'Outros empates'].map((label, i) =>
+      label + ' ' + pct.format(value.draw_scores_milli[i] / 1000)).join(' · '));
+  }
+  const diagnostics = [];
+  if (decimal(value.normalized_entropy) && value.normalized_entropy <= 1) {
+    diagnostics.push('Incerteza 1X2 (entropia normalizada, 0 a 1): ' + decimals.format(value.normalized_entropy));
+  }
+  if (milli(value.sensitivity_milli)) {
+    diagnostics.push('Maior variação do desfecho favorito do modelo: ' + decimals.format(value.sensitivity_milli / 10) + ' pontos percentuais');
+  }
+  if (Number.isInteger(value.tipping_scenarios) && Number.isInteger(value.scenario_count) &&
+      value.scenario_count > 0 && value.tipping_scenarios >= 0 && value.tipping_scenarios <= value.scenario_count) {
+    diagnostics.push('O desfecho mais provável mudou em ' + value.tipping_scenarios + ' de ' + value.scenario_count + ' cenários testados');
+  }
+  if (diagnostics.length) {
+    rows.push(...diagnostics, 'Cenários hipotéticos e medidas não calibradas; não incluem odds nem medem a probabilidade de acerto.');
+  }
   if (!rows.length) return null;
   const d = el('details', undefined, 'rolling-details');
   d.append(el('summary', 'Detalhes da previsão'), ...rows.map((row) => el('p', row)));
@@ -138,6 +164,30 @@ function validate(payload) {
   }
   return payload;
 }
+function compareModels(score) {
+  const box = $('scorecard');
+  document.getElementById('scorecard-comparison')?.remove();
+  const benchmark = el('details', undefined, 'rolling-details');
+  benchmark.id = 'scorecard-comparison';
+  benchmark.append(el('summary', 'Comparar modelos nos mesmos jogos'));
+  let count = 0;
+  for (const [key, label] of [['elo', 'Elo'], ['dixon_coles', 'Dixon–Coles']]) {
+    const row = score?.challengers?.[key];
+    if (!row || !Number.isInteger(row.resolved) || row.resolved < 1) continue;
+    const parts = [label + ': ' + row.resolved + (row.resolved === 1 ? ' jogo em comum' : ' jogos em comum')];
+    if (decimal(row.accuracy) && row.accuracy <= 1) parts.push('acerto 1X2 ' + pct.format(row.accuracy));
+    if (decimal(row.log_loss)) parts.push('log loss ' + decimals.format(row.log_loss) +
+      (decimal(row.baseline_log_loss) ? ' (Poisson: ' + decimals.format(row.baseline_log_loss) + ')' : ''));
+    if (decimal(row.brier)) parts.push('Brier ' + decimals.format(row.brier) +
+      (decimal(row.baseline_brier) ? ' (Poisson: ' + decimals.format(row.baseline_brier) + ')' : ''));
+    benchmark.append(el('p', parts.join(' · ') + '.'));
+    count++;
+  }
+  if (count) {
+    benchmark.append(el('p', 'Valores menores de log loss e Brier são melhores. Amostras pequenas não demonstram uma melhoria estável.', 'muted'));
+    box.after(benchmark);
+  }
+}
 function detail() {
   const score = saved.scorecard;
   if (score && Number.isInteger(score.resolved) && score.resolved > 0) {
@@ -149,6 +199,7 @@ function detail() {
   } else {
     $('scorecard').textContent = 'Ainda não há resultados suficientes nesta edição para avaliar o modelo.';
   }
+  compareModels(score);
   $('sources').replaceChildren(...(Array.isArray(saved.sources) ? saved.sources : []).filter((row) => row && typeof row.label === 'string').map((row) => {
     const item = el('li');
     item.append(external(row.label, row.url), row.state === 'ok' ? ' · Consultada' : ' · Indisponível nesta ronda');

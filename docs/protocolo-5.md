@@ -25,3 +25,5 @@ A execução de meia em meia hora não garante checkpoints a 5 ou 15 minutos. Os
 
 ## Operação do repositório
 O workflow é o único escritor do ramo de dados. A tarefa de chat acompanha e avisa quando há alterações materiais ou bloqueio, sem publicar em paralelo nem recriar as tarefas ViceOS. Nenhuma melhoria experimental deve apagar o histórico ou enfraquecer os testes.
+
+Ver também [Expansão 02: inteligência preditiva avançada](expansao-02.md) e o estado de cada módulo.

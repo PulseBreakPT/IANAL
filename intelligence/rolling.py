@@ -11,16 +11,18 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
-from .core import Baselines, CLASSES, MODEL_VERSION, Match, poisson_masses, score_markets
-from .dixon_coles import DixonColes
+from .core import Baselines, CLASSES, MODEL_VERSION, Match, poisson_masses
+from .dixon_coles import DixonColes, markets as score_markets
 from .lab import canonical
 from .openligadb import _normalised_percent, _unit
 from .prospective import Fixture, LISBON
+from .rolling_diagnostics import model_audit, score_details
+from .rolling_quality import validate
 
 UTC = timezone.utc
 LIMIT = 50
 WINDOW = 4
-VERSION = MODEL_VERSION + "/rolling-5.0.0"
+VERSION = MODEL_VERSION + "/rolling-5.0.2"
 OF = 'https://raw.githubusercontent.com/openfootball/football.json/master'
 OL = 'https://api.openligadb.de/getmatchdata'
 # Order is explicit; lower-priority leagues only fill genuinely available slots.
@@ -209,21 +211,22 @@ def games_history(games, now, zone):
 def probabilities(model, challenger, g, counts):
     event = Fixture(g.id, g.home, g.away, g.kickoff)
     h_rate, a_rate = model.score_rates(event)
-    p = score_markets(h_rate, a_rate)
     cells = [(h, a, x*y) for h, x in enumerate(poisson_masses(h_rate))
              for a, y in enumerate(poisson_masses(a_rate))]
-    top = sorted(cells, key=lambda x: (-x[2], x[0] + x[1], x[0], x[1]))[:3]
+    p = score_markets(cells)
     primary = p['1x2']
     key = max(CLASSES, key=primary.get)
     elo = model.ratings(event)
     dc = challenger.predict(g.home, g.away)['1x2']
     compare = [primary[key], elo[key], dc[key]]
     milli = _normalised_percent(primary)
+    diagnostics = score_details(cells, primary, (h_rate, a_rate))
     return ({
         '1x2': milli, 'over_2_5': _unit(p['over_2_5']), 'btts': _unit(p['btts']),
     }, {
+        **diagnostics,
         'expected_goals': [round(h_rate, 4), round(a_rate, 4)],
-        'top_scores': [{'home': h, 'away': a, 'probability_milli': _unit(q)} for h, a, q in top],
+        'top_scores': diagnostics['top5_scores'][:3],
         'over_1_5_milli': _unit(fsum(q for h, a, q in cells if h + a >= 2)),
         'over_3_5_milli': _unit(fsum(q for h, a, q in cells if h + a >= 4)),
         'double_chance_milli': [1000-milli[2], 1000-milli[1], 1000-milli[0]],
@@ -241,7 +244,7 @@ def scorecard(entries):
                and e['latest']['kickoff'] == e.get('observed_kickoff')]
     count = len(settled)
     if not count:
-        return {'resolved': 0, 'accuracy': None, 'log_loss': None, 'brier': None, 'rps': None,
+        return {**model_audit([]), 'resolved': 0, 'accuracy': None, 'log_loss': None, 'brier': None, 'rps': None,
                 'exact_score_accuracy': None, 'top_3_score_accuracy': None, 'total_goals_mae': None}
     outcomes = [0 if h > a else 2 if h < a else 1 for h, a in (e['result'] for e in settled)]
     ps = [[x / 1000 for x in e['latest']['probabilities']['1x2']] for e in settled]
@@ -257,7 +260,7 @@ def scorecard(entries):
                                              sum(e['result'])) for e in with_details) / len(choices), 6),
         }
     return {
-        **stats, 'resolved': count, 'score_detail_resolved': len(with_details),
+        **stats, **model_audit(settled), 'resolved': count, 'score_detail_resolved': len(with_details),
         'accuracy': round(sum(max(range(3), key=p.__getitem__) == y for p, y in zip(ps, outcomes)) / count, 6),
         'log_loss': round(fsum(-log(max(1e-15, p[y])) for p, y in zip(ps, outcomes)) / count, 6),
         'brier': round(fsum((p[i] - (i == y)) ** 2 for p, y in zip(ps, outcomes) for i in range(3)) / count, 6),
@@ -358,7 +361,7 @@ def generate(now, previous=None, leagues=LEAGUES, fetch=read_url, official_pt=No
             # with a forecast. Keep the prior ledger entry for audit, not scoring.
             if entry.get('teams') and entry['teams'] != [g.home, g.away]:
                 continue
-            entry.update(day=day.isoformat(), teams=[g.home, g.away], observed_kickoff=at)
+            entry.update(day=day.isoformat(), teams=[g.home, g.away], observed_kickoff=at, competition=name)
             first_seen = entry.get('earliest_observed_kickoff')
             if at and (first_seen is None or at < first_seen):
                 entry['earliest_observed_kickoff'] = at
@@ -382,7 +385,7 @@ def generate(now, previous=None, leagues=LEAGUES, fetch=read_url, official_pt=No
                             challenger = DixonColes().fit(history, now)
                         p, details = probabilities(model, challenger, g, counts)
                         latest = {'issued_at': timestamp(now), 'kickoff': at, 'fingerprint': fingerprint,
-                                  'probabilities': p, 'details': details}
+                                  'probabilities': p, 'details': details, 'model': VERSION}
                         entry.setdefault('first', latest)
                         entry['latest'] = latest
             elif not at:
@@ -400,6 +403,7 @@ def generate(now, previous=None, leagues=LEAGUES, fetch=read_url, official_pt=No
                     'kickoff': at, 'status': status, 'probabilities': appeared['probabilities'] if appeared else None,
                     'issued_at': appeared['issued_at'] if appeared else None, 'reason': reason,
                     'details': appeared.get('details') if appeared else None,
+                    'model': appeared.get('model') if appeared else None,
                     'result': entry.get('result'), 'source_label': label, 'source_url': url,
                 }))
     panels = {d.isoformat(): [r for _, r in sorted(group[d], key=lambda it: (
@@ -421,6 +425,7 @@ def main():
     prior = json.loads(args.previous_ledger.read_bytes()) if args.previous_ledger else None
     archive = Path(__file__).resolve().parents[1] / 'data/forecast-2026-27-j15.json'
     doc, ledger = generate(datetime.now(UTC), prior, official_pt=json.loads(archive.read_bytes()))
+    validate(doc)
     for path, obj in ((args.output, doc), (args.ledger, ledger)):
         path.write_bytes(canonical(obj) + b'\n')
     print(', '.join(f"{d['date']}: {len(d['games'])} fixtures" for d in doc['days']))
