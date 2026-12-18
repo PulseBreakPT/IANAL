@@ -412,6 +412,10 @@ class InterfaceTests(unittest.TestCase):
         self.assertEqual(self.js("return $('#audit-rows').rows.length"), 1)
         self.assertEqual(self.js("return [...$('#audit-metric-rows').rows].map(r=>r.cells[1].textContent)"),["0","0"])
         self.assertLessEqual(self.js("return document.documentElement.scrollWidth-document.documentElement.clientWidth"),0)
+        self.size(1440)
+        self.wait("innerWidth===1440 && !$('#audit-table').classList.contains('stacked')")
+        self.js("$('#audit-league').value=''; $('#audit-league').dispatchEvent(new Event('change'))")
+        self.assertLessEqual(self.js("return $('#audit-table').scrollWidth-$('#audit-table').clientWidth"),0)
 
     def test_laboratory_charts(self):
         self.size(360)
