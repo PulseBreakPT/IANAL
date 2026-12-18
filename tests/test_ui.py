@@ -15,6 +15,38 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class StaticFiles(SimpleHTTPRequestHandler):
+    def do_GET(self):
+        if self.path != "/previsoes/hoje/?fixture=formatted-details":
+            return super().do_GET()
+        fixture = """
+<script>
+const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Europe/Lisbon', year:'numeric', month:'2-digit', day:'2-digit'
+}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+const day=parts.year+'-'+parts.month+'-'+parts.day;
+const scores=[[1,0,180],[1,1,160],[2,0,120],[0,0,90],[2,1,80]].map(([home,away,probability_milli])=>({home,away,probability_milli}));
+const fixture={version:1,generated_at:new Date().toISOString(), sources:[],days:[{date:day,games:[{
+  id:'fixture',competition:'Teste local',home:'Equipa A',away:'Equipa B',
+  kickoff:day+'T22:00:00Z',issued_at:day+'T12:00:00Z',status:'scheduled',
+  probabilities:{'1x2':[500,250,250],over_2_5:500,btts:480},
+  details:{top_scores:scores.slice(0,3),top5_scores:scores,top3_mass_milli:460,top5_mass_milli:630,
+    expected_goals:[1.25,1.3],over_1_5_milli:700,over_3_5_milli:290,double_chance_milli:[750,750,500],
+    draw_scores_milli:[90,160,0,0],normalized_entropy:.88,sensitivity_milli:55,tipping_scenarios:1,
+    scenario_count:6,data_quality:'Teste sem dados externos'}
+}]}]};
+const nativeFetch=window.fetch;
+window.fetch=(url,...args)=>String(url).includes('/ianal-previsoes/rolling.json')
+  ? Promise.resolve(new Response(JSON.stringify(fixture),{headers:{'Content-Type':'application/json'}}))
+  : nativeFetch.call(window,url,...args);
+</script>
+"""
+        page = (ROOT / "previsoes/hoje/index.html").read_text().replace("<head>", "<head>"+fixture).encode()
+        self.send_response(200)
+        self.send_header("Content-Type","text/html; charset=utf-8")
+        self.send_header("Content-Length",str(len(page)))
+        self.end_headers()
+        self.wfile.write(page)
+
     def log_message(self, *args):
         pass
 
@@ -170,6 +202,31 @@ class InterfaceTests(unittest.TestCase):
         self.js("$('.mobile [data-view=menu]').click()")
         self.js("""$('.menu-pages a[href$="/previsoes/hoje/"]').click()""")
         self.wait("location.pathname==='/previsoes/hoje/' && !!$('#matchdays')")
+
+    def test_rolling_prediction_details_layout(self):
+        for width in (320,390,768,1440):
+            with self.subTest(width=width):
+                self.size(width)
+                self.navigate("previsoes/hoje/?fixture=formatted-details", "$('.forecast-disclosure summary')")
+                self.assertFalse(self.js("return $('.forecast-disclosure').open"))
+                self.js("$('.forecast-disclosure summary').click()")
+                self.assertTrue(self.js("return $('.forecast-disclosure').open"))
+                self.assertEqual(self.js("""
+                    return [...document.querySelectorAll('.forecast-section h4')].map(e=>e.textContent)
+                """), ["Resultados exatos","Golos esperados","Totais de golos","Dupla hipótese",
+                        "Empates por marcador","Estabilidade da previsão","Qualidade dos dados"])
+                self.assertEqual(self.js("return document.querySelectorAll('.forecast-scores li').length"),5)
+                self.assertTrue(self.js("""
+                    const details=$('.forecast-disclosure'), metric=$('.forecast-metrics');
+                    return getComputedStyle(metric).display==='grid'
+                      && getComputedStyle(details).borderTopWidth==='1px'
+                      && details.scrollWidth<=details.clientWidth+2
+                      && document.documentElement.scrollWidth<=innerWidth+2
+                      && $('.forecast-disclosure summary').getBoundingClientRect().height>=48
+                """))
+                self.assertIn("1,25", self.js("return document.querySelectorAll('.forecast-section')[1].innerText"))
+                self.js("$('.forecast-disclosure summary').click()")
+                self.assertFalse(self.js("return $('.forecast-disclosure').open"))
 
     def test_calendar_and_sheets(self):
         self.size(320)

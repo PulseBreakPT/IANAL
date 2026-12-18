@@ -45,60 +45,109 @@ function dateTime(value, format) {
   node.dateTime = value;
   return node;
 }
-function matchDetails(value) {
+function detailSection(title, content, caption) {
+  const section = el('section', undefined, 'forecast-section');
+  section.append(el('h4', title), content);
+  if (caption) section.append(el('p', caption, 'forecast-caption'));
+  return section;
+}
+function metricGrid(rows) {
+  const list = el('dl', undefined, 'forecast-metrics');
+  for (const [label, value] of rows) {
+    const item = el('div', undefined, 'forecast-metric');
+    item.append(el('dt', label), el('dd', value));
+    list.append(item);
+  }
+  return list;
+}
+function formattedMarkets(rows) {
+  return rows.filter(([p]) => milli(p)).map(([p, label]) => [label, pct.format(p / 1000)]);
+}
+function exactScores(list, limit) {
+  const seen = new Set();
+  return (Array.isArray(list) ? list : []).filter((x) => {
+    if (!x || !Number.isInteger(x.home) || x.home < 0 || !Number.isInteger(x.away) || x.away < 0
+        || !milli(x.probability_milli)) return false;
+    const key = x.home + '–' + x.away;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).slice(0, limit);
+}
+function matchDetails(value, markets) {
   if (!value || typeof value !== 'object') return null;
-  const rows = [];
+  const panel = el('div', undefined, 'forecast-sections');
+  const scores5 = exactScores(value.top5_scores, 5);
+  const scores = scores5.length ? scores5 : exactScores(value.top_scores, 3);
+  if (scores.length) {
+    const list = el('ol', undefined, 'forecast-scores');
+    scores.forEach((v, index) => {
+      const row = el('li', undefined, 'forecast-score');
+      const place = el('span', String(index + 1), 'forecast-score-rank');
+      place.setAttribute('aria-hidden', 'true');
+      const track = el('span', undefined, 'forecast-score-track');
+      track.setAttribute('aria-hidden', 'true');
+      const fill = el('span');
+      fill.style.width = (v.probability_milli / 10) + '%';
+      track.append(fill);
+      row.append(place, el('strong', v.home + '–' + v.away), track,
+        el('span', pct.format(v.probability_milli / 1000), 'forecast-score-value'));
+      list.append(row);
+    });
+    const mass = formattedMarkets([[value.top3_mass_milli, 'Primeiros 3'], [value.top5_mass_milli, 'Primeiros 5']]);
+    const block = el('div', undefined, 'forecast-score-body');
+    block.append(list);
+    if (mass.length) block.append(el('p', 'Probabilidade acumulada', 'forecast-caption'), metricGrid(mass));
+    panel.append(detailSection('Resultados exatos', block, 'Casa primeiro. A probabilidade de um marcador exato não é a probabilidade de vencer.'));
+  }
   if (Array.isArray(value.expected_goals) && value.expected_goals.length === 2 && value.expected_goals.every(decimal)) {
-    rows.push('Golos esperados pelo modelo (casa – fora): ' + value.expected_goals.map((v) => decimals.format(v)).join(' – '));
+    const [home, away] = value.expected_goals;
+    panel.append(detailSection('Golos esperados', metricGrid([
+      ['Casa', decimals.format(home)], ['Fora', decimals.format(away)], ['Total', decimals.format(home + away)]
+    ]), 'Estimativa do modelo, não xG observado.'));
   }
-  const scores = Array.isArray(value.top_scores) ? value.top_scores.filter((x) => x &&
-    Number.isInteger(x.home) && x.home >= 0 && Number.isInteger(x.away) && x.away >= 0 &&
-    milli(x.probability_milli)).slice(0, 3) : [];
-  if (scores.length) rows.push('Resultados exatos mais prováveis: ' + scores.map((x) =>
-    x.home + '–' + x.away + ' (' + pct.format(x.probability_milli / 1000) + ')').join(' · '));
-  const totals = [[value.over_1_5_milli, 'Mais de 1,5 golos'], [value.over_3_5_milli, 'Mais de 3,5 golos']];
-  const extraTotals = totals.filter(([x]) => milli(x)).map(([x, label]) => label + ': ' + pct.format(x / 1000));
-  if (extraTotals.length) rows.push(extraTotals.join(' · '));
-  if (Array.isArray(value.double_chance_milli) && value.double_chance_milli.length === 3 && value.double_chance_milli.every(milli)) {
-    rows.push('Dupla hipótese: ' + ['1X', '12', 'X2'].map((label, i) =>
-      label + ' ' + pct.format(value.double_chance_milli[i] / 1000)).join(' · '));
+  const totals = formattedMarkets([[value.over_1_5_milli, 'Mais de 1,5'],
+    [markets.over_2_5, 'Mais de 2,5'], [value.over_3_5_milli, 'Mais de 3,5'], [markets.btts, 'Ambas marcam']]);
+  if (totals.length) panel.append(detailSection('Totais de golos', metricGrid(totals)));
+  const chance = value.double_chance_milli;
+  if (Array.isArray(chance) && chance.length === 3 && chance.every(milli)) {
+    panel.append(detailSection('Dupla hipótese', metricGrid(formattedMarkets([
+      [chance[0], '1X · Casa ou empate'], [chance[1], '12 · Sem empate'], [chance[2], 'X2 · Empate ou fora']]))));
   }
-  if (typeof value.data_quality === 'string' && value.data_quality.trim()) {
-    rows.push('Qualidade dos dados: ' + value.data_quality + '.');
-  }
-  const scores5 = Array.isArray(value.top5_scores) ? value.top5_scores.filter((x) => x &&
-    Number.isInteger(x.home) && x.home >= 0 && Number.isInteger(x.away) && x.away >= 0 &&
-    milli(x.probability_milli)).slice(0, 5) : [];
-  if (scores5.length) rows.push('Cinco resultados exatos mais prováveis: ' + scores5.map((x) =>
-    x.home + '–' + x.away + ' (' + pct.format(x.probability_milli / 1000) + ')').join(' · '));
-  const mass = [[value.top3_mass_milli, '3 resultados'], [value.top5_mass_milli, '5 resultados']]
-    .filter(([x]) => milli(x)).map(([x, label]) => label + ': ' + pct.format(x / 1000));
-  if (mass.length) rows.push('Probabilidade acumulada: ' + mass.join(' · '));
-  if (Array.isArray(value.draw_scores_milli) && value.draw_scores_milli.length === 4 && value.draw_scores_milli.every(milli)) {
-    rows.push('Probabilidade de empate por resultado: ' + ['0–0', '1–1', '2–2', 'Outros empates'].map((label, i) =>
-      label + ' ' + pct.format(value.draw_scores_milli[i] / 1000)).join(' · '));
+  const draws = value.draw_scores_milli;
+  if (Array.isArray(draws) && draws.length === 4 && draws.every(milli)) {
+    panel.append(detailSection('Empates por marcador', metricGrid(formattedMarkets(
+      draws.map((x, i) => [x, ['0–0', '1–1', '2–2', 'Outros'][i]])))));
   }
   const diagnostics = [];
   if (decimal(value.normalized_entropy) && value.normalized_entropy <= 1) {
-    diagnostics.push('Incerteza 1X2 (entropia normalizada, 0 a 1): ' + decimals.format(value.normalized_entropy));
+    diagnostics.push(['Equilíbrio 1X2', decimals.format(value.normalized_entropy) + ' / 1']);
   }
   if (milli(value.sensitivity_milli)) {
-    diagnostics.push('Maior variação do desfecho favorito do modelo: ' + decimals.format(value.sensitivity_milli / 10) + ' pontos percentuais');
+    diagnostics.push(['Maior variação do favorito', decimals.format(value.sensitivity_milli / 10) + ' p.p.']);
   }
   if (Number.isInteger(value.tipping_scenarios) && Number.isInteger(value.scenario_count) &&
       value.scenario_count > 0 && value.tipping_scenarios >= 0 && value.tipping_scenarios <= value.scenario_count) {
-    diagnostics.push('O desfecho mais provável mudou em ' + value.tipping_scenarios + ' de ' + value.scenario_count + ' cenários testados');
+    diagnostics.push(['Cenários que mudam o favorito', value.tipping_scenarios + ' / ' + value.scenario_count]);
   }
-  if (diagnostics.length) {
-    rows.push(...diagnostics, 'Cenários hipotéticos e medidas não calibradas; não incluem odds nem medem a probabilidade de acerto.');
+  if (diagnostics.length) panel.append(detailSection('Estabilidade da previsão', metricGrid(diagnostics),
+    'Cenários hipotéticos. Estes indicadores não são uma taxa de acerto.'));
+  if (typeof value.data_quality === 'string' && value.data_quality.trim()) {
+    panel.append(detailSection('Qualidade dos dados', el('p', value.data_quality, 'forecast-caption')));
   }
-  if (!rows.length) return null;
-  const d = el('details', undefined, 'rolling-details');
-  d.append(el('summary', 'Detalhes da previsão'), ...rows.map((row) => el('p', row)));
+  if (!panel.childElementCount) return null;
+  const d = el('details', undefined, 'rolling-details forecast-disclosure');
+  const summary = el('summary');
+  const label = el('span', 'Detalhes da previsão');
+  const chevron = el('span', undefined, 'forecast-chevron');
+  chevron.setAttribute('aria-hidden', 'true');
+  summary.append(label, chevron);
+  d.append(summary, panel);
   return d;
 }
 function gameCard(game) {
   const card = el('article', undefined, 'rolling-game');
+  card.dataset.fixture = game.id;
   const status = Object.hasOwn(statusName, game.status) ? statusName[game.status] : 'Estado por confirmar';
   const meta = el('p', undefined, 'muted');
   meta.append(dateTime(game.kickoff, shortClock), ' · ', game.competition, ' · ', status);
@@ -120,7 +169,7 @@ function gameCard(game) {
     const issue = el('small', undefined, 'muted');
     issue.append('Previsão: ', dateTime(game.issued_at, clock));
     card.append(markets, el('p', 'Mais de 2,5 golos: ' + pct.format(p.over_2_5 / 1000) + ' · Ambas marcam: ' + pct.format(p.btts / 1000)), issue);
-    const detail = matchDetails(game.details);
+    const detail = matchDetails(game.details, p);
     if (detail) card.append(detail);
   } else {
     card.append(el('p', 'Sem previsão' + (game.reason ? ' · ' + game.reason : '.')));
@@ -149,7 +198,16 @@ function render() {
   const date = calendar.format(new Date(key + 'T12:00:00Z'));
   const games = (day?.games || []).slice(0, 50);
   $('day-count').textContent = date + ' · ' + (games.length === 1 ? '1 jogo' : games.length + ' jogos') + ' (máximo 50)';
-  $('game-list').replaceChildren(...(games.length ? games.map(gameCard) : [el('p', day ? 'Não há jogos confirmados nas fontes consultadas para esta data.' : 'A edição mais recente não cobre esta data. Aguarda a próxima atualização.', 'muted')]));
+  const list = $('game-list');
+  const opened = new Set([...list.querySelectorAll('.forecast-disclosure[open]')]
+    .map((d) => d.closest('[data-fixture]').dataset.fixture));
+  const rendered = games.map((g) => {
+    const card = gameCard(g);
+    const detail = card.querySelector('.forecast-disclosure');
+    if (detail && opened.has(g.id)) detail.open = true;
+    return card;
+  });
+  list.replaceChildren(...(rendered.length ? rendered : [el('p', day ? 'Não há jogos confirmados nas fontes consultadas para esta data.' : 'A edição mais recente não cobre esta data. Aguarda a próxima atualização.', 'muted')]));
   const stale = now - new Date(saved.generated_at) > 90 * 60 * 1000;
   $('feed-stale').hidden = !stale;
   $('feed-stale').textContent = stale ? 'Dados desatualizados: a última edição tem mais de 90 minutos. Horários e resultados podem ter mudado.' : '';
