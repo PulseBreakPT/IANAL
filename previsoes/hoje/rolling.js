@@ -247,17 +247,37 @@ function render() {
   }
   const date = calendar.format(new Date(key + 'T12:00:00Z'));
   const games = (day?.games || []).slice(0, 50);
-  $('day-count').textContent = date + ' · ' + (games.length === 1 ? '1 jogo' : games.length + ' jogos') + ' (máximo 50)';
+  const confirmed = games.filter((game) => instant(game.kickoff));
+  const indicative = games.filter((game) => !instant(game.kickoff));
+  const count = confirmed.length;
+  $('day-count').textContent = date + ' · ' + (count === 1 ? '1 jogo com hora publicada' : count + ' jogos com hora publicada');
   const list = $('game-list');
   const opened = new Set([...list.querySelectorAll('.forecast-disclosure[open]')]
     .map((d) => d.closest('[data-fixture]').dataset.fixture));
-  const rendered = games.map((g) => {
+  const previousCalendar = list.querySelector('.rolling-indicative');
+  const keepCalendarOpen = previousCalendar?.dataset.date === key && previousCalendar.open;
+  const restoreCalendarFocus = previousCalendar?.dataset.date === key && document.activeElement === previousCalendar.querySelector('summary');
+  const renderCard = (g) => {
     const card = gameCard(g, now);
     const detail = card.querySelector('.forecast-disclosure');
     if (detail && opened.has(g.id)) detail.open = true;
     return card;
-  });
-  list.replaceChildren(...(rendered.length ? rendered : [el('p', day ? 'Não há jogos confirmados nas fontes consultadas para esta data.' : 'A edição mais recente não cobre esta data. Aguarda a próxima atualização.', 'muted')]));
+  };
+  const rendered = confirmed.map(renderCard);
+  if (!rendered.length) rendered.push(el('p', day ? 'A edição não tem jogos com hora publicada para esta data.' : 'A edição mais recente não cobre esta data. Aguarda a próxima atualização.', 'muted'));
+  if (indicative.length) {
+    const disclosure = el('details', '', 'rolling-indicative');
+    disclosure.dataset.date = key;
+    disclosure.open = keepCalendarOpen;
+    disclosure.append(el('summary', 'Calendário indicativo · ' + indicative.length),
+      el('p', 'Sem hora publicada. O dia é indicativo e pode mudar; estes jogos não entram no total acima.', 'muted'));
+    const provisionalList = el('div', '', 'rolling-list');
+    provisionalList.append(...indicative.map(renderCard));
+    disclosure.append(provisionalList);
+    rendered.push(disclosure);
+  }
+  list.replaceChildren(...rendered);
+  if (restoreCalendarFocus) list.querySelector('.rolling-indicative > summary')?.focus({ preventScroll: true });
   const stale = now - new Date(saved.generated_at) > 90 * 60 * 1000;
   $('feed-stale').hidden = !stale;
   $('feed-stale').textContent = stale ? 'Dados desatualizados: a última edição tem mais de 90 minutos. Horários e resultados podem ter mudado.' : '';

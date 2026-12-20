@@ -146,3 +146,8 @@
 .forecast-context dd { margin:0; color:var(--ink); font-size:.81rem; line-height:1.55 }
 .forecast-context-sources { display:flex; flex-wrap:wrap; gap:.3rem .85rem; list-style:none; margin:.45rem 0 0; padding:0; font-size:.75rem }
 .forecast-context-sources a { display:inline-block; padding:.35rem 0; color:var(--green) }
+
+.rolling-indicative { border: 1px solid var(--line); border-radius: var(--radius); background: #fff; padding: 0 1rem; }
+.rolling-indicative > summary { cursor: pointer; color: var(--forest); font-weight: 700; padding: .8rem 0; min-height: 44px; }
+.rolling-indicative > summary:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.rolling-indicative[open] { padding-bottom: 1rem; }
