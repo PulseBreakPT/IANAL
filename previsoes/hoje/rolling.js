@@ -247,7 +247,8 @@ function render() {
   }
   const date = calendar.format(new Date(key + 'T12:00:00Z'));
   const games = (day?.games || []).slice(0, 50);
-  const confirmed = games.filter((game) => instant(game.kickoff));
+  const confirmed = games.filter((game) => instant(game.kickoff))
+    .sort((a, b) => Date.parse(a.kickoff) - Date.parse(b.kickoff));
   const indicative = games.filter((game) => !instant(game.kickoff));
   const count = confirmed.length;
   $('day-count').textContent = date + ' · ' + (count === 1 ? '1 jogo com hora publicada' : count + ' jogos com hora publicada');
